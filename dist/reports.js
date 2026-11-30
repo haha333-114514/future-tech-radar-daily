@@ -1,5 +1,190 @@
 window.DAILY_REPORTS = [
   {
+    "date": "2026-11-30",
+    "label": "NOV 30",
+    "pulse": "本期最值得试的是 Blender 时间线里的 Kandinsky 超分。InvokeAI 和 Isaac Lab 各修正了一处复现容易踩的坑，分别涉及记录生成图实际加载的模型，以及在仿真重置前保存回合结果。",
+    "metrics": [
+      {
+        "value": "11",
+        "label": "今日条目"
+      },
+      {
+        "value": "7",
+        "label": "本地可部署"
+      },
+      {
+        "value": "1",
+        "label": "具身进展"
+      },
+      {
+        "value": "1",
+        "label": "FPGA / EDA"
+      }
+    ],
+    "items": [
+      {
+        "category": "超分辨率 / Blender 视频剪辑",
+        "level": "NOV 27 MAIN · 非今日发布",
+        "title": "Pallaidium 把 Kandinsky 2.0 超分接入 Blender 时间线",
+        "summary": "选图像或视频片段就能放大。静态图走单步 2×/4×，视频走两步 2×/2.25×/4×，插件支持保留源音轨。",
+        "why": "适合修复旧素材或批量处理剪辑片段。作者报告图像 FP8 权重约 4 GB、峰值约 7.5 GB 显存，RTX 4090 处理 720p 图像约 4 秒。视频 BF16 下载约 16.6 GB、峰值约 11 GB，支持最多 361 帧。两套 Kandinsky 权重标注 MIT。这些是插件作者的测量，显存还会受片段和其他任务影响。",
+        "source": "https://github.com/tin2tin/Pallaidium/blob/main/README.md#change-log",
+        "meta": [
+          "11 月 27 日 17:21 提交",
+          "图像 FP8 / 视频 BF16",
+          "Blender 插件"
+        ],
+        "playUrl": "https://huggingface.co/kandinskylab/Kandinsky-6.0-VSR-2.0-distilled2steps-Diffusers",
+        "playLabel": "视频模型卡"
+      },
+      {
+        "category": "视频生成 / 蒸馏适配器",
+        "level": "NOV 30 MAIN",
+        "title": "stable-diffusion.cpp 增加 MiniMax H3 四步音视频示例",
+        "summary": "DGL 加载器按规范化名称和形状替换部分基础权重，同时从同一 pi-H3 适配器加载 LoRA。官方示例联合采样潜变量，再分别解码视频和声音。",
+        "why": "适合在现有 C++ 推理环境验证短片工作流。这是继 LingBot CUDA 融合后新增的 H3 适配器加载与音视频示例。需要对应的裁剪版 H3、适配器和原生音视频 VAE。代码为 MIT，权重另看各自许可，特定适配器还需匹配的解码头。合入说明没有公开最低显存或整条流程计时。",
+        "source": "https://github.com/leejet/stable-diffusion.cpp/pull/2468",
+        "meta": [
+          "11 月 30 日 01:29 合入",
+          "DGL / LoRA / 权重覆盖",
+          "四步采样示例"
+        ]
+      },
+      {
+        "category": "图像生成 / 工作流复现",
+        "level": "NOV 29 MAIN · 非今日发布",
+        "title": "InvokeAI 从实际运行的图记录模型组件",
+        "summary": "Generate、Canvas 和 Upscale 开始从加载节点记录实际使用的模型组件。Recall All 与 Remix 可恢复 FLUX.2 组件来源、VAE 精度和色彩补偿等设置。",
+        "why": "适合反复修改同一批图的创作者和工作流维护者。这次解决记录与真实执行不一致的问题。补丁作者比较了 254 个固定用例并加入回归测试。采用需含该提交的构建和原模型组件，最低显存仍由所选模型决定。",
+        "source": "https://github.com/invoke-ai/InvokeAI/pull/10280",
+        "meta": [
+          "11 月 29 日 23:30 合入",
+          "图像元数据 1.4.0",
+          "生成 / 画布 / 放大"
+        ]
+      },
+      {
+        "category": "FPGA / Yosys 网表可视化",
+        "level": "NOV 28 MAIN · 非今日发布",
+        "title": "Yosys show 支持把多个模块打包到一张图",
+        "summary": "新增 show -pack，可在一份 SVG 里展示多个模块。PR 提供含顶层和子模块的短 SystemVerilog 示例。",
+        "why": "适合检查层次连接、整理综合结果或制作课程图。使用含补丁的 Yosys 主分支和 Graphviz，运行 show -pack -format svg -prefix demo -viewer none 即可查看示例。不需要开发板或器件数据库。本次更新未涉及综合时序、逻辑资源或器件支持。",
+        "source": "https://github.com/YosysHQ/yosys/pull/6517",
+        "meta": [
+          "11 月 28 日 05:27 合入",
+          "Graphviz / SVG",
+          "通用 RTL 网表"
+        ]
+      },
+      {
+        "category": "具身智能 / 仿真训练评测",
+        "level": "NOV 30 MAIN",
+        "title": "Isaac Lab 让 RLinf 读取自动重置前的成功状态",
+        "summary": "支持在仿真 worker 注册外部任务，保留独立训练与评估配置。动作块中途触发重置时，从重置前的观测保留首个已结束回合的结果。",
+        "why": "适合用 RLinf 批量训练或评估视觉策略的人。代码已合入，作者用 16 动作块检查了 CPU 回归，并做了 PhysX/RTX 仿真冒烟。三路 RGB 图像预处理用 A100 80 GB 测量，此卡是样例设备。适配需要 Isaac Lab、Isaac Sim 和相应 RLinf 配方。本次更新没有新权重、数据集或真实机器人结果。",
+        "source": "https://github.com/isaac-sim/IsaacLab/pull/9217",
+        "meta": [
+          "11 月 30 日 13:57 合入",
+          "RLinf / 自动重置",
+          "仿真与 CPU 回归"
+        ]
+      },
+      {
+        "category": "本地 LLM 推理 / MLX 缓存",
+        "level": "NOV 30 MAIN",
+        "title": "Ollama 按内存压力保留聊天恢复点",
+        "summary": "MLX runner 在内存足够时保留前缀恢复点，出现压力时优先回收与新请求匹配较短或较旧的历史。",
+        "why": "适合在 Apple Silicon Mac 分支续写、多轮聊天和交替复用上下文。需要含补丁的 MLX 构建。模型量化及内存门槛沿用原配置，Ollama 代码为 MIT。PR 未给出端到端基准，同一模型做对照时可记录冷启动、重新载入和恢复后的首 token 时间。",
+        "source": "https://github.com/ollama/ollama/pull/20012",
+        "meta": [
+          "11 月 30 日 02:03 合入",
+          "macOS / Apple Silicon",
+          "统一内存 / 前缀缓存"
+        ]
+      },
+      {
+        "category": "编码 Agent / 命令输出截断",
+        "level": "NOV 30 DEV",
+        "title": "OpenCode 让长命令输出保留开头和结尾",
+        "summary": "开发分支把首尾片段同时交给模型，在中间标出删去的范围，完整日志仍可从文件读取。实现按字节截断时保留完整 UTF-8 字符。",
+        "why": "适合经常把构建日志或代码检索结果交给 Agent 的开发者。可用含该提交的开发构建验证。新增回归覆盖长单行和 CRLF。收益是减少漏读日志起始错误的机会，补丁未改动权限、沙箱或回滚策略，也没有任务成功率对照。",
+        "source": "https://github.com/anomalyco/opencode/commit/5b287daab",
+        "meta": [
+          "11 月 30 日 13:58 开发分支",
+          "日志首尾 / 截断提示",
+          "完整输出落盘"
+        ]
+      },
+      {
+        "category": "数据库内核 / C 扩展 API",
+        "level": "NOV 29 MAIN · 非今日发布",
+        "title": "DuckDB C API V2 开放连接状态回调",
+        "summary": "C 扩展可以按连接和键延迟创建状态，并注册查询开始与结束、事务和 profiling 回调，底层复用现有状态管理器。",
+        "why": "适合把连接级缓存或分析逻辑迁到 C 接口的扩展作者。需搭配含新 V2 接口的 DuckDB 源码或开发构建验证，代码为 MIT。可以先读状态析构和查询结束测试。外部数据库扫描器用到的重新绑定回调仍待后续更新。",
+        "source": "https://github.com/duckdb/duckdb/pull/29417",
+        "meta": [
+          "11 月 29 日 22:09 合入",
+          "连接级状态 / 生命周期",
+          "C API V2"
+        ]
+      },
+      {
+        "category": "浏览器游戏 / 拼图塔防",
+        "level": "NOV 29 · 趣味发现 / 非今日发布",
+        "title": "Tiny Terra｜把城堡塞成一块拼图",
+        "summary": "战斗自动进行，你负责把设施拼进城墙。相邻能加成，两座建筑还可以叠出新配方。作者建议一局约 10 分钟。",
+        "why": "电脑鼠标或手机触屏，支持横竖屏。作者的 itch.io 网页免费、无广告、无需登录，需联网打开，离线支持及源码授权未确认。进度在浏览器里，清理站点数据会丢失。原生手机版另有测试渠道。",
+        "source": "https://irwon.itch.io/tiny-terra",
+        "meta": [
+          "约 10 分钟",
+          "鼠标 / 触屏",
+          "免费 / 本地存档"
+        ],
+        "sourceLabel": "作者页面",
+        "playUrl": "https://irwon.itch.io/tiny-terra",
+        "playLabel": "在线玩"
+      },
+      {
+        "category": "浏览器游戏 / 农场分工",
+        "level": "NOV 29 · 趣味发现 / 非今日发布",
+        "title": "圆喵物语：八万牧场｜两只猫经营农场和食堂",
+        "summary": "切换两只猫种菜、照顾动物和做饭，也能把另一只派去采集。试玩版开放春天前 14 天，先花 15–20 分钟试试开店。",
+        "why": "免费试玩，可自愿赞助。电脑键鼠或手柄，手机横屏触控。网页版需联网打开，嵌入页和独立页的本地存档分开，试玩存档无法导入正式版。作者也提供 Windows 下载和 Android 调试 APK。离线、下载账号要求及源码授权未确认。",
+        "source": "https://duicn187532.itch.io/hachiman-farm",
+        "meta": [
+          "约 15–20 分钟",
+          "网页版 / Windows / Android",
+          "免费试玩 / 浏览器存档"
+        ],
+        "sourceLabel": "作者页面",
+        "playUrl": "https://duicn187532.itch.io/hachiman-farm",
+        "playLabel": "在线玩或下载"
+      },
+      {
+        "category": "桌面小玩具 / 盆栽自动化",
+        "level": "NOV 29 · 趣味发现 / 非今日发布",
+        "title": "My Plant Shelf｜让小机器人替你浇花",
+        "summary": "在桌面上摆盆栽、给植物起名，解锁代播种和浇水的小机器人。建议先留 10 分钟布置一层花架。",
+        "why": "作者页提供免费 Windows 试玩包，v0.1.1 约 171 MB。适合桌面短体验，离线、账号、输入设备和源码授权未确认。页面标为开发中。",
+        "source": "https://akinyildev.itch.io/my-plant-shelf",
+        "meta": [
+          "约 10 分钟",
+          "Windows ZIP / 171 MB",
+          "免费 Demo"
+        ],
+        "sourceLabel": "作者页面",
+        "playUrl": "https://akinyildev.itch.io/my-plant-shelf",
+        "playLabel": "官方下载"
+      }
+    ],
+    "deepDive": {
+      "title": "在 Blender 里判断两步超分是否适合旧素材",
+      "text": "Kandinsky VSR 2.0 替换了超分 DiT 权重，沿用 1.0 的 VAE 和潜空间放大器，在每个分块上做两次去噪评估。Pallaidium 把片段选择、倍数和细节强度接到 Blender 时间线，并保留源音轨。两步只描述去噪，完整耗时还包括编码、分块、解码与输出。选一段带小字、缓慢推镜和细纹理的 5–10 秒素材，用常规缩放做底线，再比较 2× 和更高倍率的文字形状、分块接缝、闪烁与音画同步。记录输入帧数、峰值显存和导出总耗时，决定是否值得批量处理。",
+      "source": "https://huggingface.co/kandinskylab/Kandinsky-6.0-VSR-2.0-distilled2steps-Diffusers"
+    },
+    "noise": "我的判断是，四步音视频示例容易被当成消费级显卡的实时指标。步数只覆盖采样过程，在下载相同权重并测出加载、解码和写盘各阶段耗时前，我会把它看作兼容性进展。"
+  },
+  {
     "date": "2026-11-27",
     "label": "NOV 27",
     "pulse": "本期最容易复核的进展来自两种测试。LingBot Video 给出了笔记本显卡上的采样对照，Apycula 则用 Tang Primer 25K 把 DSP 功能纳入实板回归。另有 Ming-Image 0.2 的设计图权重和 3 项趣味发现。",
