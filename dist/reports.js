@@ -1,5 +1,194 @@
 window.DAILY_REPORTS = [
   {
+    "date": "2026-12-01",
+    "label": "DEC 01",
+    "pulse": "超分后的颜色和亮度可以在 ComfyUI 用原片校正。硬件侧值得看一眼 Gowin BSRAM 的双板验证，机器人仿真则多了复用已有环境镜像的部署路径。",
+    "metrics": [
+      {
+        "value": "11",
+        "label": "今日条目"
+      },
+      {
+        "value": "7",
+        "label": "本地可部署"
+      },
+      {
+        "value": "1",
+        "label": "具身进展"
+      },
+      {
+        "value": "1",
+        "label": "FPGA / EDA"
+      }
+    ],
+    "items": [
+      {
+        "category": "超分辨率 / 小波颜色校正",
+        "level": "DEC 01 TAG",
+        "title": "ComfyUI 0.47.0 用原片校正超分后的局部色偏",
+        "summary": "Transfer Color 新增 wavelet 模式，把参考图的低频色彩和亮度与处理图的细节结合。颜色迁移现也保留目标图的 alpha。",
+        "why": "适合超分后颜色漂移或亮暗不均的素材。参考图用同一张图的处理前版本，视频保持时序对齐。代码随 GPL-3.0 的 0.47.0 标签提供，颜色节点本身无需下载模型。上游未报告显存和吞吐，对长视频可分段试。",
+        "source": "https://github.com/Comfy-Org/ComfyUI/pull/18073",
+        "meta": [
+          "12 月 1 日 06:33 合入",
+          "0.47.0 标签 / 小波分解",
+          "RGBA 保留透明度"
+        ],
+        "playUrl": "https://github.com/Comfy-Org/ComfyUI/releases/tag/v0.47.0",
+        "playLabel": "查看 0.47.0"
+      },
+      {
+        "category": "图像处理 / 深度与材质估计",
+        "level": "DEC 01 MAIN",
+        "title": "Marigold V2 的 ComfyUI 蓝图修正采样模式",
+        "summary": "深度、表面法线和反照率三个内置蓝图把 flow 改为 img_to_img_velocity，shift 保持 1.73。原问题报告中，旧设置生成的反照率接近整张灰图。",
+        "why": "适合用单张图提取深度或材质图，尤其是已保存旧蓝图的用户。用 0.47.0 重新插入蓝图，或核对保存工作流的采样节点。Marigold V2 走 Qwen-Image-Edit-2509 和任务 LoRA，模型占用随权重版本变化。此改动更新工作流配置，权重仍用原版。",
+        "source": "https://github.com/Comfy-Org/ComfyUI/pull/18075",
+        "meta": [
+          "12 月 1 日 03:04 合入",
+          "图生图速度参数化",
+          "深度 / 法线 / 反照率"
+        ]
+      },
+      {
+        "category": "视频生成 / 去噪显存管理",
+        "level": "DEC 01 MAIN",
+        "title": "InvokeAI 按 Wan 模型和帧尺寸预留去噪工作显存",
+        "summary": "缓存根据潜变量 token 数，为不同 Wan 专家、精度和 LoRA 路径估算前向工作区。SageAttention 副本放不下时，对本次注意力调用回退到 SDPA。",
+        "why": "适合碰到 OOM 或 Windows 共享内存换页的 Wan 用户。昨天修的是组件记录，这次针对去噪内存。A14B BF16 的 720p×81 帧示例将工作区预算从默认 3 GB 下限提到约 14.9 GiB。估算样本来自 Linux ROCm W7900，作者未在 24 GB NVIDIA 卡复验整条 Wan 流程。",
+        "source": "https://github.com/invoke-ai/InvokeAI/pull/10365",
+        "meta": [
+          "12 月 1 日 09:23 合入",
+          "Wan A14B / TI2V-5B",
+          "ROCm 校准 / CUDA 待验证"
+        ]
+      },
+      {
+        "category": "FPGA / Gowin BSRAM 综合映射",
+        "level": "NOV 30 MAIN · 非今日发布",
+        "title": "Yosys 与 nextpnr 回避 Gowin BSRAM 的未用地址位问题",
+        "summary": "Yosys 在 Gowin 和 GW5A 映射中，将特定宽度下地址和 byte enable 组合里的未用位置 1。nextpnr 的相关变更也把需要填补的未用位接高。",
+        "why": "适合用开源链综合 Gowin BRAM 的开发者。作者和另一维护者在两块 Tang Primer 20K 的不同物理 BSRAM 块上重现失败，连厂商位流也有失败案例，两块板各自接高后通过。可用包含两项变更的 Yosys、nextpnr Gowin 和板卡复核实际读写。没有跨批次、GW5A 实板、时序或资源对照。",
+        "source": "https://github.com/YosysHQ/nextpnr/commit/188bf1ca2",
+        "meta": [
+          "11 月 30 日 20:58 / 23:39",
+          "Tang Primer 20K / 双板经验",
+          "Yosys + nextpnr"
+        ],
+        "playUrl": "https://github.com/YosysHQ/yosys/commit/52757b390",
+        "playLabel": "查看 Yosys 补丁"
+      },
+      {
+        "category": "机器人仿真 / EnvHub 发布",
+        "level": "NOV 30 MAIN · 非今日发布",
+        "title": "LeRobot EnvHub 接受自带的仿真容器",
+        "summary": "环境仓库可提交 envhub.Dockerfile，只安装自身仿真器。服务端从宿主 LeRobot 源码叠加在镜像上，依赖安装受镜像已有版本约束，冲突时停止构建。",
+        "why": "此前 EnvHub 迁到 Spaces，这次允许维护者复用现有仿真发行镜像。需要 Docker、镜像中可写入构建的虚拟环境，以及与客户端匹配的 LeRobot 源码。验证覆盖无 GPU CI 和非 root 简单环境的回合运行。机器人、传感器与 GPU 需求由所选仿真环境决定，本次没有新增权重、训练数据或实机结果。",
+        "source": "https://github.com/huggingface/lerobot/pull/5508",
+        "meta": [
+          "11 月 30 日 22:39 合入",
+          "Docker / VIRTUAL_ENV",
+          "仅仿真集成验证"
+        ]
+      },
+      {
+        "category": "本地 LLM 推理 / CUDA KV 缓存",
+        "level": "DEC 01 MAIN",
+        "title": "llama.cpp 避免空闲会话拖慢 CUDA 的部分解码路径",
+        "summary": "统一 KV 缓存模式下，符合条件的向量 Flash Attention 内核直接访问当前序列列出的 K/V 行，省去整块缓存转成 FP16。F16、切片多查询或缺少向量内核的组合保留原路径。",
+        "why": "适合在 NVIDIA 上跑长上下文多会话的人。RTX PRO 6000 的双槽 Qwen3-4B Q4_K_M 基准中，另一槽有 34k 空闲 token 时，Q8_0 KV 的中位耗时从 7.97 降至 3.02 ms/token，空槽原基线为 3.14 ms。作者这组前后测量来自 rebase 前的补丁，测试只覆盖这张 CUDA 卡和指定负载。采用需含该提交的构建，代码 MIT。",
+        "source": "https://github.com/ggml-org/llama.cpp/pull/32520",
+        "meta": [
+          "12 月 1 日 12:40 主分支",
+          "Q8_0 KV / 2 会话",
+          "RTX PRO 6000"
+        ],
+        "playUrl": "https://github.com/ggml-org/llama.cpp/commit/5b1ba66b5",
+        "playLabel": "查看主分支提交"
+      },
+      {
+        "category": "编码 Agent / 工具参数校验",
+        "level": "DEC 01 DEV",
+        "title": "OpenCode 工具输入与输出可复用 Standard Schema",
+        "summary": "开发分支在原有 Effect Schema、JSON Schema 之外支持兼容 Standard JSON Schema 转换的模式。开发者可以用 Zod 或 ArkType 同时定义运行时校验和发送给模型的工具描述。",
+        "why": "昨天关注的是长日志截断，本次适合开发 TypeScript 工具插件的人。PR 指出 Zod 4.2+ 可直接使用，Valibot 需转换适配。先在开发构建试一个能拒绝错误输入、也能校验输出的工具。此提交聚焦类型和校验，未提供权限隔离或模型任务成功率数据。",
+        "source": "https://github.com/anomalyco/opencode/commit/0edead793",
+        "meta": [
+          "12 月 1 日 10:05 开发分支",
+          "Zod / ArkType / Valibot",
+          "工具输入与输出"
+        ]
+      },
+      {
+        "category": "异步运行时 / 定时器精度",
+        "level": "NOV 30 MAIN · 非今日发布",
+        "title": "Tokio 修正毫秒内的小数偏差造成的额外等待",
+        "summary": "两个调度器计算等待时长时使用精确已过时间，同时保留截止时间向上取整的行为。作者复现中，从暂停时钟的 0.9 ms 等到 17 ms 的刻度，旧实现会到 17.9 ms。",
+        "why": "适合处理超时、重试窗口和虚拟时钟测试的 Rust 开发者。补丁包含有无 I/O 的暂停时钟回归。采用主分支源码或等待正式发版，MIT。实际计时仍受系统轮询粒度影响。",
+        "source": "https://github.com/tokio-rs/tokio/pull/8679",
+        "meta": [
+          "11 月 30 日 22:38 合入",
+          "Rust / Tokio time",
+          "暂停时钟回归"
+        ]
+      },
+      {
+        "category": "纸上游戏 / 邮路逻辑解谜",
+        "level": "DEC 01 · 趣味发现",
+        "title": "The Last Mailbag｜用 24 张票拼出一封电报",
+        "summary": "失踪邮袋的位置藏在一封电报里。每解一道时钟、邮戳或路线题就得到一个字母。建议先花 10–15 分钟试前四张票。",
+        "why": "作者提供英语和法语的 A4、Letter PDF 及文本版。前四题可免费下载，完整版标价 3 美元。用电脑或手机读题，也可打印后用笔离线玩。账号要求及源码授权未确认。",
+        "source": "https://heures-creuses.itch.io/the-last-mailbag",
+        "meta": [
+          "12 月 1 日 12:21 发布",
+          "约 10–15 分钟 / 英语或法语",
+          "免费前四题 / 完整版 $3"
+        ],
+        "playUrl": "https://heures-creuses.itch.io/the-last-mailbag",
+        "playLabel": "获取作者试玩文件",
+        "sourceLabel": "作者页面"
+      },
+      {
+        "category": "浏览器游戏 / 节日三消",
+        "level": "DEC 01 · 趣味发现 / 非今日发布",
+        "title": "Christmas Tree｜用三消给树赚挂饰",
+        "summary": "交换挂球做三消，再到 3D 房间里旋转圣诞树、布置装饰。作者安排了 12 月 1–24 日的每日谜题。常驻棋盘没有步数限制。",
+        "why": "网页用电脑鼠标或手机触屏，作者写明无需账号，免费棋盘可直接打开。建议先玩 5–10 分钟。需联网加载，离线和源码授权未确认。浏览器站点数据清除前可先保存树的图片。",
+        "source": "https://grokcodereliant.itch.io/bare-tree",
+        "meta": [
+          "约 5–10 分钟",
+          "网页 / 手机或电脑",
+          "常驻免费棋盘"
+        ],
+        "playUrl": "https://grokcodereliant.itch.io/bare-tree",
+        "playLabel": "在线玩",
+        "sourceLabel": "作者页面"
+      },
+      {
+        "category": "浏览器游戏 / 脑筋急转弯合集",
+        "level": "NOV 24 · 趣味发现 / 非今日发布",
+        "title": "Nomizo｜用秤称箱子，借灯塔记暗礁",
+        "summary": "三十多种短关卡。可以先试天平称箱、看灯塔一闪后凭记忆绕暗礁，或者在出租车调度里平衡载客和加油。",
+        "why": "网页版免费且无需账号，作者列出键盘、鼠标和触控，也有 Windows 与 Linux 下载。建议 5–15 分钟，随手换关卡。网页版需联网打开，离线与源码授权未确认。",
+        "source": "https://grylpa.itch.io/nomizo",
+        "meta": [
+          "约 5–15 分钟",
+          "网页 / Windows / Linux",
+          "免费网页版"
+        ],
+        "playUrl": "https://grylpa.itch.io/nomizo",
+        "playLabel": "在线玩或下载",
+        "sourceLabel": "作者页面"
+      }
+    ],
+    "deepDive": {
+      "title": "用小波颜色迁移保留超分的细节",
+      "text": "小波法把处理图的高频细节与参考图的低频亮度、颜色重新组合。全图直方图或 Lab 统计能拉近整体分布，局部一块发暗或错色时反而可能牵动别处。适合用与结果几何对齐的原始图或原视频逐帧当参考。先选同一组素材比较关闭校正、全局迁移和 wavelet，重点检查边缘、肤色和平坦区域。镜头运动、裁剪错位或帧对应错误可能带来色块和闪烁，透明图也值得拿一张检查 alpha 是否原样保留。",
+      "source": "https://github.com/Comfy-Org/ComfyUI/pull/18073"
+    },
+    "noise": "我的判断是，把显存预留量调高之后就能在任意 24 GB 卡顺畅生成 720p 视频的说法容易被高估。InvokeAI 的曲线拟合来自 AMD 上的局部测量。分辨率、帧数、量化和实际注意力后端都影响能否出片与耗时。"
+  },
+  {
     "date": "2026-11-30",
     "label": "NOV 30",
     "pulse": "本期最值得试的是 Blender 时间线里的 Kandinsky 超分。InvokeAI 和 Isaac Lab 各修正了一处复现容易踩的坑，分别涉及记录生成图实际加载的模型，以及在仿真重置前保存回合结果。",
