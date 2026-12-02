@@ -1,5 +1,180 @@
 window.DAILY_REPORTS = [
   {
+    "date": "2026-12-02",
+    "label": "DEC 02",
+    "pulse": "本期最容易动手验证的是两处本地视觉推理更新：Diffusers 接入 INT8 ConvRot 检查点，stable-diffusion.cpp 给出了 MiniMax H3 VAE 阶段的硬件对照。LeRobot 则把真正生成新动作的成本单独测出来。",
+    "metrics": [
+      {
+        "value": "10",
+        "label": "今日条目"
+      },
+      {
+        "value": "6",
+        "label": "本地可部署"
+      },
+      {
+        "value": "1",
+        "label": "具身进展"
+      },
+      {
+        "value": "1",
+        "label": "FPGA / EDA"
+      }
+    ],
+    "items": [
+      {
+        "category": "图像生成 / INT8 ConvRot 量化",
+        "level": "DEC 01 MAIN · 非今日发布",
+        "title": "Diffusers 可直接读取 Comfy 的预量化检查点",
+        "summary": "from_single_file 配合 ComfyQuantizationConfig 按层识别量化格式，复用 Comfy-Kitchen 的线性算子。检查点拆分、拼接权重时，量化元数据也随之转换。",
+        "why": "适合把已有 Comfy 模型接到 Python 推理脚本。上游示例使用 Z-Image-Turbo INT8 ConvRot、BF16 计算、CPU offload 和 1024×1024 八步采样。需要含补丁的 Diffusers、comfy-kitchen 0.2.41+ 和 accelerate。Diffusers 为 Apache-2.0，模型许可另核对。未公布最低显存和跨 GPU 对照。",
+        "source": "https://github.com/huggingface/diffusers/pull/15209",
+        "meta": [
+          "12 月 1 日 15:49 合入",
+          "预量化加载 / BF16 计算",
+          "开发分支安装"
+        ]
+      },
+      {
+        "category": "视频生成 / VAE 编解码加速",
+        "level": "DEC 01 MAIN · 非今日发布",
+        "title": "stable-diffusion.cpp 缩短 MiniMax H3 的 VAE 编解码阶段",
+        "summary": "编码端融合填充、归一化和激活，解码端减少复制并融合 FFN，还降低了 CPU 分块拼接开销。",
+        "why": "继四步 pi-H3 适配器之后，本次优化覆盖原生视频 VAE。RTX 4090、864×480、124 帧、20 GiB 显存预算下，CUDA 编码归一化融合对照从 17.08 秒到 13.15 秒，解码 FFN 后六块平均从 0.880 到 0.670 秒/块。数字覆盖指定阶段。代码 MIT，采用需含新内核的构建和原 H3 权重，整段出片速度仍要测采样和媒体处理。",
+        "source": "https://github.com/leejet/stable-diffusion.cpp/pull/2476",
+        "meta": [
+          "12 月 1 日 23:17 合入",
+          "CUDA / Vulkan 对照",
+          "RTX 4090 / 20 GiB 预算"
+        ]
+      },
+      {
+        "category": "视频生成 / C API 媒体输入",
+        "level": "DEC 02 MAIN",
+        "title": "DGL 统一图像音视频输入，并用 FFmpeg 扩展格式",
+        "summary": "stable-diffusion.cpp 的 CLI 与服务端共用媒体读写逻辑。一次调用可混合命名张量和二进制缓冲区，内置编解码器不支持的音视频格式走 FFmpeg。",
+        "why": "适合把生成模型嵌入本地视频工具。FFmpeg 从 SD_FFMPEG_PATH 或 PATH 查找，媒体通过内存传递。代码 MIT，FFmpeg 的许可依安装版本。C 输入描述符从 sd_dgl_tensor_input_t 变成 sd_dgl_input_t，现有绑定需更新后重新编译。显存取决于所选模型，本次没有端到端速度基准。",
+        "source": "https://github.com/leejet/stable-diffusion.cpp/pull/2480",
+        "meta": [
+          "12 月 2 日 02:37 合入",
+          "C API 类型更新",
+          "FFmpeg / 内存输入"
+        ]
+      },
+      {
+        "category": "具身智能 / 策略性能评测",
+        "level": "DEC 02 MAIN",
+        "title": "LeRobot 新基准测每次真正生成动作的耗时",
+        "summary": "新增 profile_policies.py，在固定数据批次上测新动作推理、训练更新延迟和 CUDA 峰值内存。推理前重置策略状态，避免动作队列缓存命中掩盖模型调用。",
+        "why": "适合选择本地 VLA、比较硬件或排查训练变慢。基准排除下载、预处理、热身和追踪，训练复用 update_policy。示例采用 CUDA、ACT、PushT 数据的一集和 batch 1。需要对应策略依赖、权重和数据，显存随策略变化。昨天关注仿真镜像，本次是测量工具，未新增机器人、传感器、权重或实机成功率。",
+        "source": "https://github.com/huggingface/lerobot/pull/3389",
+        "meta": [
+          "12 月 2 日 05:18 合入",
+          "新动作延迟 / 训练更新",
+          "固定数据批次 / CUDA"
+        ]
+      },
+      {
+        "category": "FPGA / Gowin DSP 约束",
+        "level": "DEC 01 MAIN · 非今日发布",
+        "title": "nextpnr 修正 PADD 的 DSP 配对与链尾标记",
+        "summary": "PADD 采用与 MULT 一样的配对位置限制。另一提交仅在 SBO/SBI 链末尾打标记，解决单独 PADD 比厂商多设置一个熔丝的差异。",
+        "why": "适合使用 Gowin PADD9/PADD18 的 RTL 工程。与昨天 BSRAM 的双板故障记录相比，这次来自 DSP 属性测试和厂商位流对照。链尾差异尚未证明会导致实板异常。用含提交的 nextpnr、对应 Yosys 和器件数据库复现，作者未提供新增 Fmax、LUT/DSP 数量或板级性能数据。",
+        "source": "https://github.com/YosysHQ/nextpnr/pull/1963",
+        "meta": [
+          "12 月 1 日 17:22 / 17:25 合入",
+          "PADD9 / PADD18",
+          "属性测试 / 位流对照"
+        ],
+        "playUrl": "https://github.com/YosysHQ/nextpnr/pull/1967",
+        "playLabel": "查看链尾标记修复"
+      },
+      {
+        "category": "自托管相册 / iOS 内存管理",
+        "level": "DEC 02 MAIN",
+        "title": "Immich 限制大原图并发解码，降低快速划图时的内存峰值",
+        "summary": "iOS 对解码后超过 100 MB 的原图单独排队，一次解一张，轮到之前已取消的请求直接跳过。",
+        "why": "适合在旧 iPhone 上浏览高像素照片的自托管用户。作者在 2 GB RAM、iOS 16.7 的 iPhone 8 上快速滑过六张 48 MP 照片，旧版被系统终止，新版两次测试存活。代价是停下后完整图等待约 0.9–1.6 秒。仍有手动测试崩溃，大单图也可能超限。需要含补丁的 iOS 客户端，配套原服务端，本次无需 GPU。",
+        "source": "https://github.com/immich-app/immich/pull/33775",
+        "meta": [
+          "12 月 2 日 02:28 合入",
+          "iPhone 8 / 48 MP",
+          "原图解码串行"
+        ]
+      },
+      {
+        "category": "本地 LLM 推理 / Hexagon 量化内核",
+        "level": "DEC 02 MAIN",
+        "title": "llama.cpp 分散 IQ2_XXS 查表的地址冲突",
+        "summary": "Hexagon 后端把小型量化网格表复制到 VTCM 的不同位置，让多条向量 lane 分摊读取地址。裁剪严重的权重会反复读同一表项，容易使 gather 串行化。",
+        "why": "适合已经使用 Qualcomm Hexagon 后端和 IQ2_XXS 权重的人。与昨天 NVIDIA KV 缓存修复不同，本次优化量化权重解码。PR 给出多模型对照，但维护者合入前简化过实现，本期不引用原草案速度作为最终提交收益。需要支持该后端的设备、SDK 和构建，具体 SoC、整机内存下限及手机兼容清单未在合入说明明确。代码 MIT。",
+        "source": "https://github.com/ggml-org/llama.cpp/pull/33407",
+        "meta": [
+          "12 月 2 日 04:28 合入",
+          "Qualcomm / VTCM / IQ2_XXS",
+          "开发者构建"
+        ]
+      },
+      {
+        "category": "浏览器游戏 / 数字连线消除",
+        "level": "DEC 01 UPDATE · 趣味发现 / 非今日发布",
+        "title": "Addmancer｜连出目标数，把浮岛从雾里拉起来",
+        "summary": "拖过相邻数字凑目标和，四个、五个以上的组合还有额外效果。遇到难关可以让 Show me 慢放一套解法，再中途接手。建议先玩 10 分钟。",
+        "why": "电脑鼠标或手机触屏，支持键盘和减少动态效果。网页免费开放前三岛与 Endless Drift，完整版 3.99 美元，提供 Windows、macOS、Linux 下载并由作者标明可离线。可复制存档码迁移进度。账号要求及源码授权未确认，美术和代码含 AI 辅助。",
+        "source": "https://creouts.itch.io/addmancer",
+        "meta": [
+          "约 10 分钟",
+          "免费网页 Demo / 完整版 $3.99",
+          "可导出存档码",
+          "未实际试玩"
+        ],
+        "sourceLabel": "作者页面",
+        "playUrl": "https://creouts.itch.io/addmancer",
+        "playLabel": "在线玩或查看下载"
+      },
+      {
+        "category": "浏览器游戏 / 拉丁方与搭桥",
+        "level": "DEC 01 · 趣味发现 / 非今日发布",
+        "title": "Latin Islands｜既填数字，也搭桥",
+        "summary": "每行每列的数字要唯一，每座岛的桥数又要等于岛上数字，所有岛还得连成一片。两种规则交替推理，适合先挑小棋盘试 5–15 分钟。",
+        "why": "作者提供网页入口，滑动连桥、点击填数，电脑鼠标或触屏均可尝试。网页可直接打开，完整收费情况、账号、离线和源码授权未确认。作者称可以保存进度，清理浏览器站点数据前应先核对存档。每日排行榜列在 Android 版功能中。",
+        "source": "https://birtley.itch.io/latin-islands",
+        "meta": [
+          "约 5–15 分钟",
+          "网页 / 数字逻辑",
+          "每日题 / 多难度",
+          "未实际试玩"
+        ],
+        "sourceLabel": "作者页面",
+        "playUrl": "https://birtley.itch.io/latin-islands",
+        "playLabel": "在线玩或查看下载"
+      },
+      {
+        "category": "浏览器游戏 / 机械装配解谜",
+        "level": "DEC 01 · 趣味发现 / 非今日发布",
+        "title": "从零组一块表｜30 个零件能不能滴答起来",
+        "summary": "把桌面上的零件拖到机芯基板，再上发条，观察倒转、卡住和失控等症状。v1.3 在相同失败出现两次后给出原因与修复提示。",
+        "why": "免费网页入口，适合电脑鼠标拖拽，建议 15–20 分钟。游戏文字暂为日语，作者页有英文介绍。需联网加载，手机、离线、账号和源码授权未确认。已装入却被遮住的零件可以从部件框送回桌面。",
+        "source": "https://kiko-works.itch.io/zero-tokei",
+        "meta": [
+          "约 15–20 分钟",
+          "日语 / 鼠标拖拽",
+          "v1.3 失败提示",
+          "未实际试玩"
+        ],
+        "sourceLabel": "作者页面",
+        "playUrl": "https://kiko-works.itch.io/zero-tokei",
+        "playLabel": "在线玩或查看下载"
+      }
+    ],
+    "deepDive": {
+      "title": "先分清动作队列与模型调用，再比较 VLA 延迟",
+      "text": "许多机器人策略一次生成一段动作，控制循环随后逐个取出。直接测 select_action 的平均耗时，会把廉价的队列读取与昂贵的新动作生成混在一起。LeRobot 新基准在每个样本推理前重置策略状态，训练侧复用正式更新函数，并把配置、结果 JSON 和可选追踪作为产物保存。它排除了预处理、下载和热身，所以还需要另测相机输入、通信和执行器控制。下一步可在自己的 GPU 上选 ACT 与一个 VLA，固定数据、批次和精度，分别记录新动作延迟、动作块长度、峰值显存与完整闭环频率，再判断能否部署。",
+      "source": "https://github.com/huggingface/lerobot/pull/3389"
+    },
+    "noise": "我的判断是，编解码阶段缩短约两成容易被读成整条视频生成流程也缩短两成。MiniMax H3 的公开数字覆盖归一化与 FFN 等具体对照，采样、文本编码和写盘仍占时间。整条流程的收益应对同一输入做总耗时测试。"
+  },
+  {
     "date": "2026-12-01",
     "label": "DEC 01",
     "pulse": "超分后的颜色和亮度可以在 ComfyUI 用原片校正。硬件侧值得看一眼 Gowin BSRAM 的双板验证，机器人仿真则多了复用已有环境镜像的部署路径。",
