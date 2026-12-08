@@ -1,5 +1,162 @@
 window.DAILY_REPORTS = [
   {
+    "date": "2026-12-08",
+    "label": "DEC 08",
+    "pulse": "今天的主线是把资源与控制边界写清楚：视频流水线修复跨设备输入和锁页内存复用，机器人遥操作补上限速与失败回滚；ComfyUI的“多工作流”仍是单线程异步调度，不等于GPU并行生成。",
+    "metrics": [
+      {
+        "value": "9",
+        "label": "今日条目"
+      },
+      {
+        "value": "4",
+        "label": "本地可部署"
+      },
+      {
+        "value": "2",
+        "label": "具身进展"
+      },
+      {
+        "value": "1",
+        "label": "FPGA / EDA"
+      }
+    ],
+    "items": [
+      {
+        "category": "图像生成 / 工作流调度",
+        "level": "DEC 08 · 主分支合入",
+        "title": "ComfyUI｜多个工作流可在异步节点等待时交错推进",
+        "summary": "北京时间14:33合入#17488。基于既有异步节点yield窗口执行其他工作流，主要面向等待较久的在线Partner节点；执行仍为单线程，不会把原本不支持并发的同步节点强行并发。",
+        "why": "适合混用远程生成与本地处理的工作流作者。GPU与多GPU支持仍列为未来工作，不能据此预计本地显卡吞吐翻倍。GPL-3.0代码，采用须更新主分支并核对自定义节点的async行为；远程节点可能需账号、联网与费用，不属于完整离线方案。作者列出H3、Qwen Image、SDXL等回归通过，未提供性能对照或跨平台可靠性统计。",
+        "source": "https://github.com/Comfy-Org/ComfyUI/pull/17488",
+        "meta": [
+          "今日14:33合入",
+          "单线程 / async等待窗口",
+          "非多GPU功能"
+        ]
+      },
+      {
+        "category": "视频生成 / 主存卸载",
+        "level": "DEC 07 · 非今日发布",
+        "title": "Diffusers｜流式group offload复用锁页缓冲",
+        "summary": "12月7日18:58合入#15396。在use_stream=True与low_cpu_mem_usage=True路径，每个stream复用按最大group大小分配的pinned staging buffer，减少每个去噪步重新锁页；offload时恢复原始CPU存储。此前没有这种复用，不是昨天H3的token分块方案。",
+        "why": "适合主存和GPU间频繁搬运视频模型权重的人。作者LTX-2.5 BF16、512×320、49帧、8步、AMD W7800两次温运行均值55.62→49.82秒，RssAnon10.56→9.18GiB；性能测量为较早双缓冲版本，最终为单缓冲，不能当最终版独立基准。连续普通CPU张量走新路径，TorchAO包装或非连续张量保留旧路径；默认设置不变。Apache-2.0库，需主分支/PyTorch兼容栈，最低RAM/VRAM未给，我未实测。",
+        "source": "https://github.com/huggingface/diffusers/pull/15396",
+        "meta": [
+          "指定AMD硬件 / BF16",
+          "最终单缓冲 / 基准有版本差异",
+          "非整个进程RSS"
+        ]
+      },
+      {
+        "category": "视频生成 / 跨设备推理",
+        "level": "DEC 08 · 主分支合入",
+        "title": "Diffusers｜LTX-2组件各自接收正确设备上的输入",
+        "summary": "北京时间00:09合入#15420：7类LTX-2流水线按组件执行设备移动输入，再将输出送回流水线设备，修复仅denoiser在加速器、文本编码器或VAE留CPU时的设备不匹配。覆盖T2V、I2V及多种条件/细化路径。",
+        "why": "适合想让文本编码器、音视频VAE留在CPU上的本地视频用户。Apache-2.0库；模型权重授权另查，拆设备不代表低显存或更快。作者在AWS Trainium/Neuron上6/7通过，DFR temporal refine在全加速器基线也失败，拆分路径未在该后端验证；未运行CUDA测试。示例虽然使用cuda，不能把示例当CUDA实测。部署需主分支与对应后端；消费显卡先用小样本验证。",
+        "source": "https://github.com/huggingface/diffusers/pull/15420",
+        "meta": [
+          "今日00:09合入",
+          "CPU / 加速器分拆",
+          "未有CUDA实测证据"
+        ]
+      },
+      {
+        "category": "具身智能 / 手柄底盘遥操作",
+        "level": "DEC 08 · 主分支合入",
+        "title": "LeRobot｜手柄可组合leader机械臂控制移动底盘",
+        "summary": "北京时间01:01合入#5584。GamepadTeleop接入teleoperate、record、rollout，经processor映射到有界底盘速度，可与leader机械臂组合；默认上限0.3m/s和40deg/s，斜向输入也不突破平移速度限制，非有限输入输出零速度。",
+        "why": "适合已有LeKiwi或兼容移动底盘的采集者。作者此前实体测试为LeKiwi经Wi-Fi、SO101 leader、8BitDo Ultimate 2C Wireless，30Hz且限速0.05m/s、10deg/s；不是默认速度验证。33项手柄测试和组合栈267项检查为作者报告，Xbox/DualSense未实体测试。需gamepad/lekiwi依赖、底盘与手柄；相机、额外传感器、整套硬件成本未给。没有新增模型权重/数据集；代码可复现，不等于跨平台即插即用，macOS蓝牙IOKit修正需显式启用。",
+        "source": "https://github.com/huggingface/lerobot/pull/5584",
+        "meta": [
+          "实体测试平台已注明",
+          "限速 / 连接失败 / 回滚",
+          "硬件成本与授权依仓库核对"
+        ]
+      },
+      {
+        "category": "具身智能 / 视频训练损失",
+        "level": "DEC 08 · 主分支合入",
+        "title": "LeRobot FastWAM｜补齐episode末尾视频padding mask",
+        "summary": "北京时间20:57合入#5632。delta-timestamp会在episode尾部重复末帧并提供*_is_pad标记，FastWAM原来拼接相机视频却未传这些标记，重复帧也会计入video loss。现在传入[B,T]的image_is_pad，复用核心已有的掩码逻辑。",
+        "why": "适合训练FastWAM且采样窗口跨越episode末尾的人。作者CPU聚焦检查29通过、4跳过；全VAE慢测试未运行，不能推断实体成功率提高。无推理、处理器或checkpoint变化，窗口不触尾的训练不受影响。未新增机器人平台、传感器、权重或数据集；采用门槛是主分支代码和现有训练环境，GPU内存随模型配置变化。相较昨天接触传感仿真修复，这是另一条数据损失正确性链路。",
+        "source": "https://github.com/huggingface/lerobot/pull/5632",
+        "meta": [
+          "今日20:57合入",
+          "训练修复 / 非推理提速",
+          "无实体新结果"
+        ]
+      },
+      {
+        "category": "FPGA / Verilator 编译优化",
+        "level": "DEC 08 · 主分支合入",
+        "title": "Verilator｜类构造、析构和clone移出头文件",
+        "summary": "北京时间21:40合入#9478。生成C++将类构造/析构与clone()改为out-of-line，减少各翻译单元反复实例化成员模板。与昨天typed interface转发修复不同，本次关注大型验证环境的C++编译成本。",
+        "why": "作者RISCV-DV冷构建、空ccache、三次中位数：output-groups16/-j16墙钟97.28→90.53秒；groups0为132.20→106.40秒。二进制反增约0.7–0.8%，不能称全面缩小。两组都打了PR正文列出的RISCV-DV兼容补丁，复现必须保留该条件；CPU型号未给。适合用SystemVerilog class的大型验证工程，需源码构建与C++工具链，许可依仓库文本核对；无器件支持、资源或Fmax新数据，也不是仿真运行速度对照。",
+        "source": "https://github.com/verilator/verilator/pull/9478",
+        "meta": [
+          "今日21:40合入",
+          "RISCV-DV / -j16 / 冷构建",
+          "对照均含额外兼容补丁"
+        ]
+      },
+      {
+        "category": "浏览器游戏 / 反转滑块逻辑",
+        "level": "趣味发现 / 非今日发布",
+        "title": "Daruma Slide｜清走一个，紫色达摩全都转身",
+        "summary": "点达摩按箭头滑出棋盘；每清走一个，紫色达摩转180°，还有倒计时锁与石块改变路线。48关，带提示、撤销与三星目标，推荐先玩5–10分钟。12月7日发布。",
+        "why": "作者声明无需注册下载，网页鼠标点击或触屏即可，进度和声音设置保存在浏览器。页面有免费运行入口；加载需联网，离线未确认。清站点数据前留意进度。代码/部分图像有AI辅助，游戏源码与许可证未确认。未实际试玩，不把作者自测当本次验证。",
+        "source": "https://honobonolab.itch.io/daruma-slide",
+        "sourceLabel": "作者页面",
+        "playUrl": "https://honobonolab.itch.io/daruma-slide",
+        "playLabel": "在线玩",
+        "meta": [
+          "5–10分钟",
+          "桌面 / 手机触屏",
+          "未实际试玩"
+        ]
+      },
+      {
+        "category": "浏览器游戏 / 铁路贪吃蛇",
+        "level": "趣味发现 / 非今日发布",
+        "title": "Toy Train｜边转铁轨边给小火车接车厢",
+        "summary": "木头火车自动前进，你抢先旋转铁轨，引导它穿过限时彩圈接车厢，目标先从20节开始；车身越长越怕撞自己。列车下面的轨道不能转，右侧转轮还能调速度。12月7日发布，建议5–10分钟。",
+        "why": "Unity HTML5官方页有Run game入口，未列强制购买。鼠标点轨道、拖转轮，推荐电脑；触屏与手机性能未确认。需联网加载，账号、离线和存档支持未确认，源码及许可证未确认。作者标注未用生成式AI，玩法本身就足够吸引人，不额外附会技术价值。未实际试玩。",
+        "source": "https://woodybookmaker.itch.io/toy-train",
+        "sourceLabel": "作者页面",
+        "playUrl": "https://woodybookmaker.itch.io/toy-train",
+        "playLabel": "在线玩",
+        "meta": [
+          "5–10分钟",
+          "桌面 / 鼠标",
+          "未实际试玩"
+        ]
+      },
+      {
+        "category": "浏览器游戏 / 幽灵平台解谜",
+        "level": "趣味发现 · 今日页面更新",
+        "title": "Thanks, Ghost!｜三条命，把前一次失败当台阶",
+        "summary": "每次死亡留下一只可踩的幽灵，用有限的三条命铺路到传送门。12月7日发布；12月8日17:47北京时间更新页现标v1.1.0、30关，搜索旧摘要是15关/v1.0.0；以当前作者页为准，未找到逐项变更日志。建议先试10分钟。",
+        "why": "Unity HTML5作者页有运行入口，未列强制购买；电脑A/D或方向键移动，W/空格跳，手机有横屏按钮，印尼语。加载需联网，账号、离线与存档未确认；源码及许可证未确认。代码/声音披露AI辅助。未实际试玩，关卡数为作者声明，未验证30关全部可完成。",
+        "source": "https://kumastudio.itch.io/thanks-ghost",
+        "sourceLabel": "作者页面",
+        "playUrl": "https://kumastudio.itch.io/thanks-ghost",
+        "playLabel": "在线玩",
+        "meta": [
+          "约10分钟",
+          "桌面 / 手机横屏",
+          "未实际试玩"
+        ]
+      }
+    ],
+    "deepDive": {
+      "title": "锁页主存复用：视频offload的成本不止显存",
+      "text": "Diffusers #15396针对的是每组权重每次onload都pin_memory的累积成本。锁页缓冲让CPU到加速器传输更可控，但反复分配和锁页会拖慢去噪循环。新方案每stream保留一个最大group尺寸的中转区，混合dtype偏移按16字节对齐；复用前同步传输stream，确保不覆盖尚在传输的数据。low_cpu_mem_usage路径还恢复原CPU权重存储，避免把原来的mmap权重变成新的匿名内存副本。局限：包装张量和非连续张量仍走旧路径；最大group仍需主存，stream同步也限制重叠。作者55.62→49.82秒的对照来自较早双缓冲修订，最终单缓冲不能直接沿用为实测成绩。建议固定模型、dtype、帧数和分辨率，对照温运行总时延、RssAnon/总RSS、锁页内存及峰值显存，确认输出；本日报未运行模型。",
+      "source": "https://github.com/huggingface/diffusers/pull/15396"
+    },
+    "noise": "判断：今天最容易被高估的是“多工作流=多GPU并行”。ComfyUI合入的是单线程中利用异步节点等待窗口推进其他工作，主要受益于在线任务。没有支持同步GPU节点并发、显存隔离和同硬件吞吐测量，就不应把它宣传成本地生成速度翻倍。"
+  },
+  {
     "date": "2026-12-07",
     "label": "DEC 07",
     "pulse": "今天值得动手的是边界条件修复：H3用保留完整K/V的token分块应对显存不足，SAM视频跟踪减少重复运行的显存增长，本地多模态服务补上模板兼容性。新内容以主分支提交为主，不等同于稳定版已发布。",
