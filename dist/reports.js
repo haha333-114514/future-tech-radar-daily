@@ -1,5 +1,151 @@
 window.DAILY_REPORTS = [
   {
+    "date": "2026-12-10",
+    "label": "DEC 10",
+    "pulse": "视觉生成迎来更实质的新接入：Ideogram 4.6 dev同时进入Python与C++推理生态，Sol-Attn也有了CUDA可选路径；落地前仍要分清模型许可、量化权重格式与实际验证硬件。",
+    "metrics": [
+      {
+        "value": "8",
+        "label": "今日条目"
+      },
+      {
+        "value": "4",
+        "label": "本地可部署"
+      },
+      {
+        "value": "1",
+        "label": "具身进展"
+      },
+      {
+        "value": "1",
+        "label": "FPGA / EDA"
+      }
+    ],
+    "items": [
+      {
+        "category": "图像生成 / 参考图编辑",
+        "level": "DEC 10 · 主分支接入",
+        "title": "Ideogram 4.6 dev｜12步生成，多参考编辑接入两个后端",
+        "summary": "北京时间02:08，Diffusers #15555加入9.28B flow-matching模型、Qwen3-VL文本编码器与参考图条件，默认12步、无CFG。02:52，stable-diffusion.cpp #2565也加入单/多参考编辑与CLI、Web UI配方。适合做本地文字排版、参考图编辑与LoRA实验的人。",
+        "why": "官方模型卡：BF16/FP8/NF4下载包约38/21/14GB，含文本编码器等；量化方案称可装入24GB GPU，但FP8/NF4当前不支持Diffusers，不能混用两条安装说明。代码Apache-2.0（C++后端MIT），权重单独许可且HF gated，需接受条款并登录；API托管需另行协议。Diffusers需main、transformers>=5.18，snapback需OpenCV；作者真实权重BF16端到端验证在MI350X，未完成消费卡offload及2K/4K验证。我未下载或运行。",
+        "source": "https://github.com/huggingface/diffusers/pull/15555",
+        "playUrl": "https://huggingface.co/ideogram-ai/Ideogram-4.6-dev",
+        "playLabel": "官方模型卡 / 权重与许可",
+        "meta": [
+          "今日02:08 / 02:52接入",
+          "24GB为官方量化方案声明",
+          "主分支 / 非一键安装"
+        ]
+      },
+      {
+        "category": "图像生成 / Sol-Attn 推理",
+        "level": "DEC 09 · 非今日发布",
+        "title": "stable-diffusion.cpp｜CUDA扩散层可选择Sol-Attn",
+        "summary": "12月9日23:16北京时间合入#2558。新增--attn-type diffusion=sol：以BF16块摘要路由与近似，选中块用INT8 token级注意力，再按softmax权重合并；不支持的层回退FlashAttention。H3条件KV前缀始终参与token级注意力。",
+        "why": "适合已有兼容CUDA环境、愿意做输出对照的人。MIT代码，权重许可另查；Sol图超设备预算会重试分块FlashAttention。这是注意力算法与精度路径，不等同于权重量化，也不是昨天Metal kernel的通用加速。PR未给GPU型号、显存下限、速度曲线或完整画质对照，不引用其他项目的倍速。采用需含该提交的构建、确认实际走Sol而非回退，并固定seed/步数/分辨率核对文字和细节。",
+        "source": "https://github.com/leejet/stable-diffusion.cpp/pull/2558",
+        "meta": [
+          "CUDA兼容层 / 可回退",
+          "BF16摘要 + INT8计算",
+          "无本次量化性能证据"
+        ]
+      },
+      {
+        "category": "FPGA / VHDL 综合语义",
+        "level": "DEC 09 · 非今日发布",
+        "title": "GHDL｜缩短signed resize时保留原始符号位",
+        "summary": "12月9日14:26北京时间提交f20eff1，修复综合numeric_std.resize(signed,...)缩位的符号处理。实际diff新增专用Synth_Numeric_Std_Resize：缩位结果拼接原始最高符号位与低W-1位，扩位继续走signed resize；后续提交加入#3542回归测试。",
+        "why": "适合用GHDL综合有符号定点数据通路的VHDL用户。应按numeric_std.resize语义理解，不能简单当截取最低W位，更不是饱和运算。需源码构建并对照RTL仿真与综合网表，重点测正负数、缩位与扩位；没有器件支持、LUT/DSP资源、Fmax或完整回归成绩新数据，本日报未编译。许可证依GHDL仓库文本；这项可能影响硬件行为，更新后应重跑自己的算术用例。",
+        "source": "https://github.com/ghdl/ghdl/commit/f20eff147d7cb76a5ea5777c900669bfc895ea1a",
+        "meta": [
+          "numeric_std / signed",
+          "综合正确性 / 非性能升级",
+          "未本机运行工具链"
+        ]
+      },
+      {
+        "category": "具身智能 / USD 物理单位",
+        "level": "DEC 10 · 主分支合入",
+        "title": "Isaac Lab｜引用USD资产时转换长度与质量单位",
+        "summary": "北京时间10:39合入#9486。add_usd_reference在variant选定后，把metersPerUnit/kilogramsPerUnit与stage不一致的资产用stage上的修正表达式转换，保留原文件引用；除几何缩放，还处理质量、惯量、关节限制、驱动目标等标准USD物理量。",
+        "why": "适合导入不同来源机器人/物体资产的仿真用户。后端专有属性、实例内物理属性与up-axis不转换，会警告；过去手工抵消单位的scale需要移除。作者67项基础检查通过，Newton以m/kg、mm/kg、mm/g三份同一机器人对照13类数组及240步轨迹一致；Kit-mode未本地运行。只证明仿真单位一致性，没有实体测试或新权重/数据。需主分支与匹配资产版本，硬件和许可依后端；单位metadata本身若错，转换仍会忠实地产生错误尺寸。",
+        "source": "https://github.com/isaac-sim/IsaacLab/pull/9486",
+        "meta": [
+          "今日10:39合入",
+          "标准USD物理量 / 部分属性不转换",
+          "仿真 / 非实体结果"
+        ]
+      },
+      {
+        "category": "本地 LLM 推理 / AMD RDNA2",
+        "level": "DEC 10 · 主分支合入",
+        "title": "llama.cpp｜RDNA2七至八路量化解码切换kernel",
+        "summary": "北京时间07:14合入#34209。Q4_K/Q5_K在ne11>=7时改用MMQ，此前7–8列仍走MMVQ。作者RX6600M、ROCm6.4.4、六个1.5B–7B模型对照，8路聚合解码提升13–64%；Qwen2.5-Coder7B Q4_K_M为98.95→162.58 token/s。",
+        "why": "适合AMD本地多请求服务与batched推理。MIT，模型许可另查；这是8序列合计吞吐，不能当单人聊天速度，batch1–6基本不变。仅测试RX6600M，gfx1030构建并用了HSA_OVERRIDE_GFX_VERSION=10.3.0；未验证6800/6900或APU。基线218c576，4进程/构建中位数、交错运行，后续rebase后2883项MUL_MAT通过；小矩阵局部可能反而慢。内存/显存仍随模型和上下文决定，没有通用最低配置。",
+        "source": "https://github.com/ggml-org/llama.cpp/pull/34209",
+        "meta": [
+          "今日07:14合入",
+          "Q4_K / Q5_K / 8路合计",
+          "RX6600M单卡证据"
+        ]
+      },
+      {
+        "category": "浏览器游戏 / 时间分身解谜",
+        "level": "趣味发现 / 非今日发布",
+        "title": "Time Rewind Puzzle｜让过去的自己替你踩开关",
+        "summary": "走一段路后倒带，留下重复旧动作的分身，再和它配合收水晶、压开关、走到终点。12关分三章，后期加入传送门，最多36星。12月9日发布，建议先玩10–15分钟。",
+        "why": "官方免费网页，可选捐赠；方向键/WASD、触屏或鼠标操作，桌面和触屏入口均有说明。最佳成绩存浏览器，清站点数据可能丢失；需联网加载，离线和账号要求未明确。源码/许可证未确认，作者披露AI辅助代码与文案。未实际试玩。",
+        "source": "https://sochiegames.itch.io/trp",
+        "sourceLabel": "作者页面",
+        "playUrl": "https://sochiegames.itch.io/trp",
+        "playLabel": "在线玩",
+        "meta": [
+          "10–15分钟",
+          "键盘 / 触屏",
+          "未实际试玩"
+        ]
+      },
+      {
+        "category": "浏览器游戏 / 落沙蚁群沙盒",
+        "level": "趣味发现 / 非今日发布",
+        "title": "TERRAFORGE｜用水、熔岩和炸药给蚂蚁开路",
+        "summary": "落沙物理加蚁群搬运：挖隧道、造黑曜石、排水或爆破，让蚂蚁运粮、采矿和脱困。作者列出战役、每日挑战及7张沙盒图和4个存档槽。12月9日发布，建议先折腾15–20分钟。",
+        "why": "官方HTML5页有Run game入口。鼠标选工具拖动，右键挖掘，滚轮调笔刷；键盘空格暂停，手机触屏长按工具，横屏更合适。加载需联网，账号、离线与存档位置未确认。页面提及Colony Pass和装饰物，但费用/解锁条件未说明，不假定全部免费；先看实际界面再决定。源码与许可未确认，未实际试玩。",
+        "source": "https://spasmihalev.itch.io/terraforge",
+        "sourceLabel": "作者页面",
+        "playUrl": "https://spasmihalev.itch.io/terraforge",
+        "playLabel": "查看在线入口",
+        "meta": [
+          "15–20分钟",
+          "鼠标 / 触屏",
+          "费用细节未确认 / 未试玩"
+        ]
+      },
+      {
+        "category": "浏览器游戏 / 停车滑块解谜",
+        "level": "趣味发现 / 非今日发布",
+        "title": "Lot Shuffle｜把红车从160座停车场里挪出来",
+        "summary": "车只能沿自身车道滑动，腾出红车的出口；160关按四档难度全部开放，部分关能用一次拖车。支持撤销、重置、消耗一星的下一步提示，还有每日同题。12月9日发布，建议3–5分钟一关。",
+        "why": "作者声明无账号、无广告、游玩中不发网络请求，进度留在浏览器；首次仍需加载网页，离线未验证。鼠标拖动/手机滑动，键盘空格选车、方向键移动；车身纹理辅助辨色。官方页可运行及可选支持。HTML源码另在作者Gumroad提供，价格与授权未确认，不能直接称开源。作者披露AI辅助代码/图像/文案，未实际试玩；清站点数据前留意存档。",
+        "source": "https://tuongtnh.itch.io/lot-shuffle",
+        "sourceLabel": "作者页面",
+        "playUrl": "https://tuongtnh.itch.io/lot-shuffle",
+        "playLabel": "在线玩",
+        "meta": [
+          "3–5分钟 / 关",
+          "桌面 / 手机",
+          "源码另售情况需查 / 未试玩"
+        ]
+      }
+    ],
+    "deepDive": {
+      "title": "同一模型接入两种后端：先核对组件与权重格式",
+      "text": "Ideogram 4.6 dev在Diffusers与stable-diffusion.cpp同时可用了，但兼容的组件组合并不相同。Python接入提供标准/模块化流水线、参考编辑、snapback及LoRA训练例子；C++接入复用Ideogram4 transformer与Qwen3-VL，增加4.6参考条件、归一化和调度，并给INT8 ConvRot与FLUX.2 VAE示例。不能只按模型名相同就交换checkpoint或沿用最低显存。Diffusers作者的实权重端到端对照只有5个BF16案例且在MI350X，模型CPU/group offload连magic-prompt LoRA未完整验证。建议先固定版本，直接短提示做一张低分辨率图，再做同一参考图编辑，最后加提示增强或量化；分别记录各组件大小、峰值显存、总时延与参考区域保留效果。不要把官方原生量化方案的24GB声明自动转移到Diffusers。本日报未运行这些推理或训练例子。",
+      "source": "https://github.com/huggingface/diffusers/pull/15555"
+    },
+    "noise": "判断：今天容易被高估的是“12步模型=低成本随便部署”。步数少不能抵消9B级生成器、视觉语言文本编码器、参考token和VAE的成本；权重可下载也不等于无限制商业托管。另一项需过滤的是多序列吞吐：AMD例子162.58 token/s是8路合计，不能当单请求生成速度。"
+  },
+  {
     "date": "2026-12-09",
     "label": "DEC 09",
     "pulse": "端侧推理的进展开始落到具体后端：Metal修2D卷积与注意力自动选择，Hexagon补算子覆盖；同时，仿真观测与Agent插件权限的正确性比笼统的速度宣称更值得先检查。",
