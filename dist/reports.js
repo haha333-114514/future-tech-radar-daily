@@ -1,5 +1,149 @@
 window.DAILY_REPORTS = [
   {
+    "date": "2026-12-11",
+    "label": "DEC 11",
+    "pulse": "今天值得尝试的是有边界的工程优化：ComfyUI用CUDA Graphs降低CPU发射开销，采样器提前释放中间量；机器人侧开始给出可下载动作与策略，但仿真回放、离线计时和实体成功率仍须分开看。",
+    "metrics": [
+      {
+        "value": "8",
+        "label": "今日条目"
+      },
+      {
+        "value": "3",
+        "label": "本地可部署"
+      },
+      {
+        "value": "2",
+        "label": "具身进展"
+      },
+      {
+        "value": "1",
+        "label": "FPGA / EDA"
+      }
+    ],
+    "items": [
+      {
+        "category": "图像生成 / CUDA Graphs",
+        "level": "DEC 11 · 主分支合入",
+        "title": "ComfyUI｜LTX 2.5、Qwen Image与Krea2可选CUDA Graphs",
+        "summary": "北京时间10:09合入#17964，新增--fast diffusion_graphs，复用capture/prefetch基础设施，面向CPU执行和kernel launch开销拖慢GPU的场景。作者RTX5090、Linux、Ryzen9600X降频至2GHz，LTX2.5 NVFP4 256²×25帧温运行示例，总执行5.56→2.41秒。",
+        "why": "适合现有CUDA生图/视频用户，GPL-3.0代码，需包含提交的版本并显式启用。该示例不是正常频率CPU的通用倍速。作者另报5090/Linux、5080/3060/5060 Windows覆盖，50对开关对照、100次执行与97项单测通过；其中forced offload也有检查。显存取决于模型/形状，不能据5060 8GB子集推断所有工作流可装入8GB；输出一致性为作者报告，我未运行。与12月8日的异步多工作流调度是不同机制。",
+        "source": "https://github.com/Comfy-Org/ComfyUI/pull/17964",
+        "meta": [
+          "今日10:09合入",
+          "显式开启 / CUDA",
+          "示例CPU刻意降频"
+        ]
+      },
+      {
+        "category": "图像生成 / 采样器显存管理",
+        "level": "DEC 11 · 主分支合入",
+        "title": "ComfyUI｜15种采样器提前释放上一步张量",
+        "summary": "北京时间04:53合入#18354。单次评估采样器原来把上一步denoised、d等临时张量留到下一次模型forward峰值；现在在最后一次使用后释放。带CFG的euler存活latent级张量7→5，dpmpp_3m_sde为12→7。",
+        "why": "适合卡在显存边缘的图像/长视频工作流。GPL-3.0，主分支更新后按原采样设置比较；不改权重精度，也不承诺所有采样器受益，heun和dpmpp_2m_sde表中不变。作者Direct3D-V3 1024示例称euler少247MiB、dpmpp_3m_sde少617MiB，但未列GPU型号。SamplerCustom仍须保留x0输出，因此收益不同；这是峰值张量生命周期变化，不能当整个模型显存下降同等比例。",
+        "source": "https://github.com/Comfy-Org/ComfyUI/pull/18354",
+        "meta": [
+          "今日04:53合入",
+          "生命周期 / 非量化",
+          "部分采样器不变"
+        ]
+      },
+      {
+        "category": "FPGA / iCE40 BRAM 初始化",
+        "level": "DEC 10 · 非今日发布",
+        "title": "Yosys｜BRAM INIT位重排不再扩散未知位",
+        "summary": "12月10日18:14北京时间提交8737ac2，将ice40 BRAM初始化4096位向量重排中的XOR delta swaps改成带mask的移位/OR。旧公式可能让单个x扩散到本应确定的位；新增bug6598回归，检查SB_RAM40_4K的INIT_0映射。",
+        "why": "适合用Yosys综合Lattice iCE40带初始化存储器的人。证据为实际diff和新增测试，未本机编译；需要包含该提交的源码版本，按自身工具链和许可文本使用。建议保留0/1/x混合INIT做技术映射对照，并检查确定bit是否保持。没有新器件支持、LUT/BRAM占用、时序或Fmax结果，不把语义修复写成性能提升；昨天GHDL signed resize的修复与此独立。",
+        "source": "https://github.com/YosysHQ/yosys/commit/8737ac27172db419417b9dfb3511ee7b031baf70",
+        "meta": [
+          "iCE40 / SB_RAM40_4K",
+          "INIT未知值传播",
+          "附回归 / 无性能数字"
+        ]
+      },
+      {
+        "category": "具身智能 / 双足动作跟踪",
+        "level": "DEC 11 · 主分支合入",
+        "title": "Isaac Lab｜MicroDuck单动作跟踪附参考与预训练策略",
+        "summary": "北京时间09:52合入#9056，新增Isaac-Motion-Tracking-MicroDuck，使用Newton MuJoCo Warp和MicroDuck BAM执行器，共享动作加载/观测/PPO框架，默认Hip-hop Shuffle参考。PR给出npz动作、pt checkpoint与预览视频，Train/Play都有命令。",
+        "why": "适合研究小型双足动作重定向和跟踪奖励的人。代码、参考与策略入口明确，比只看舞蹈视频更可复现；参考重定向自SOMA Retargeter的BONES样本，保留NVIDIA Sample Data Evaluation License，不自动等于宽松数据授权。作者仅报4环境全片回放与两次PPO更新烟雾检查；未声明真实MicroDuck测试、相机传感器或硬件成本。需rsl-rl/video与匹配Newton环境，GPU/内存门槛未给。本日报未下载或训练。",
+        "source": "https://github.com/isaac-sim/IsaacLab/pull/9056",
+        "meta": [
+          "仿真 / 非实体结果",
+          "参考npz + 策略pt",
+          "数据许可单独检查"
+        ]
+      },
+      {
+        "category": "具身智能 / 视频动作推理",
+        "level": "DEC 10 · 非今日发布",
+        "title": "LeRobot Praxis｜预计算计划跳过无用的末步视频解码",
+        "summary": "12月10日23:19北京时间合入#5684，使precompute_context计划与采样器一致：不返回预测视频时，末Euler步跳过decoder，动作不引导时也不做无用unguided pass。作者H10080GB、BF16、15Hz循环中，droid补充计划575→360ms，SO101为1.47→1.19秒。",
+        "why": "适合使用Praxis预计算动作窗口的人。对照为8次refill中位数；droid用了噪声相机帧，SO101用了双640×480记录帧，非实体闭环新成绩。计划仅提前一tick约67ms，大部分计算仍发生在停顿内，不能宣称整个控制循环都到15Hz。return_prediction=true保持原视频路径，无配置/checkpoint变化，动作逐bit一致为作者报告；CPU167通过3跳过、H100170通过。代码和权重授权分开核对，未给消费GPU最低配置。",
+        "source": "https://github.com/huggingface/lerobot/pull/5684",
+        "meta": [
+          "H10080GB / BF16",
+          "离线帧计时 / 非实体验证",
+          "预测视频开关影响收益"
+        ]
+      },
+      {
+        "category": "浏览器游戏 / Python 数独求解",
+        "level": "趣味发现 / 非今日发布",
+        "title": "Multi-Dimension Sudoku｜从4×4到16×16，边玩边看逻辑推导",
+        "summary": "自选棋盘大小、符号和五档难度，能记候选数、逐步提示、动画看求解，也能粘贴导入和复制题目。Python引擎通过Pyodide在浏览器运行，12月10日发布这个网页版本；建议先玩5–10分钟。",
+        "why": "作者页有HTML5入口，未列强制购买。桌面键盘/鼠标、手机数字优先触屏模式；首次需加载WASM引擎，之后生成与求解本地运行，完整离线与账号要求未确认。作者链接的Python源码仓库为MIT，但网页包装是否完整包含在当前仓库尚未核对，不能把全部网页资产直接等同MIT。源码链接另附，未实际试玩，存档机制未确认。",
+        "source": "https://github.com/yonatank93/Sudoku",
+        "sourceLabel": "Python源码 / MIT",
+        "playUrl": "https://yonatank93.itch.io/multi-dimension-sudoku",
+        "playLabel": "在线玩",
+        "meta": [
+          "5–10分钟",
+          "桌面 / 手机",
+          "未实际试玩"
+        ]
+      },
+      {
+        "category": "浏览器游戏 / 单键引力街机",
+        "level": "趣味发现 / 非今日发布",
+        "title": "Lueur｜按住吸火星，松手把雪花推走",
+        "summary": "只有一个键：按住把周围物体吸来，松开把它们推远。火星续命，雪和冰雹灭火，靠时机把亮光留在冬夜。12月10日发布，作者设计每局2–4分钟，还有每日同一片天空。",
+        "why": "免费网页，可选支持；空格、鼠标或手指按住/松开，手机竖屏优先，英法语。最佳成绩存浏览器，清站点数据可能丢失。作者称约120KB、无广告追踪及额外联网资源；首次仍需网页加载，离线未验证，账号要求未明确。源码/许可证未确认，AI辅助设计代码声音等；作者bot测试不等同本次试玩，未实际试玩。",
+        "source": "https://mikadilo.itch.io/lueur",
+        "sourceLabel": "作者页面",
+        "playUrl": "https://mikadilo.itch.io/lueur",
+        "playLabel": "在线玩",
+        "meta": [
+          "2–4分钟 / 局",
+          "桌面 / 手机竖屏",
+          "未实际试玩"
+        ]
+      },
+      {
+        "category": "浏览器游戏 / 防洪策略",
+        "level": "趣味发现 / 非今日发布",
+        "title": "Dykereeve｜堆沙袋、挖低洼地，保住潮水里的村庄",
+        "summary": "白天分配沙袋、挖沟和水闸，夜里看水按地势涌入；保住宅、保粮田还是把水排向邻村，每个选择会留下后果。五片湿地，带每日潮汐与Gentle模式。12月10日发布，建议留15–25分钟。",
+        "why": "完整网页版与Windows官方下载，自行定价；作者称Windows可离线且免安装，无广告商店或计时付费。鼠标/键盘管理，触屏转视角缩放，完整手机操作未验证；英语/德语。三槽每日自动存档，浏览器数据清除前留意保存。账号要求未确认，three.js的MIT许可不代表游戏本体开源，源码/授权未确认。未下载或实际试玩。",
+        "source": "https://infihollow.itch.io/dykereeve",
+        "sourceLabel": "作者页面",
+        "playUrl": "https://infihollow.itch.io/dykereeve",
+        "playLabel": "在线玩或官方下载",
+        "meta": [
+          "15–25分钟起",
+          "网页 / Windows",
+          "未实际试玩"
+        ]
+      }
+    ],
+    "deepDive": {
+      "title": "CUDA Graphs对谁快：先找CPU发射开销，再看温运行",
+      "text": "ComfyUI本次为三类模型增加可选capture/replay，目标是降低反复从CPU发射GPU kernel的开销。作者示例把Ryzen9600X降至2GHz搭配RTX5090，以凸显CPU/GPU不匹配：总执行5.56→2.41秒，采样迭代率1.71→5.23it/s。采样迭代率和整条流水线时延是两种量，不能交换百分比。图捕获也有学习/分配阶段，不能把温运行结果用作首次启动时间；形状、CFG、STG与卸载路径变化都可能触发不同捕获行为。作者给多卡开关成对回归与输出一致性，说明兼容性证据比单一截图更完整，但没有逐卡统一性能表。建议固定版本、seed、形状和模型量化，分别记录冷启动、捕获后温运行、峰值显存和输出，最后再比较正常CPU频率下收益。本日报未运行这些基准。",
+      "source": "https://github.com/Comfy-Org/ComfyUI/pull/17964"
+    },
+    "noise": "判断：最该过滤的是把局部计时直接宣传成端到端或实体能力。CUDA采样迭代率不等于整条工作流加速比；H100离线记录帧的refill缩短，不等于消费卡或真实机器人都能以15Hz稳定闭环。先看条件、输入与失败路径，再看数字。"
+  },
+  {
     "date": "2026-12-10",
     "label": "DEC 10",
     "pulse": "视觉生成迎来更实质的新接入：Ideogram 4.6 dev同时进入Python与C++推理生态，Sol-Attn也有了CUDA可选路径；落地前仍要分清模型许可、量化权重格式与实际验证硬件。",
