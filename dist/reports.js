@@ -1,5 +1,149 @@
 window.DAILY_REPORTS = [
   {
+    "date": "2026-12-12",
+    "label": "DEC 12",
+    "pulse": "今天的实用进展更偏可靠性：LTX修首尾帧缩图，DGL能从输出媒体恢复配方，Agent避免轮询失败后重复提交付费任务。比起再看一次速度演示，先让生成结果可复现、失败可定位。",
+    "metrics": [
+      {
+        "value": "8",
+        "label": "今日条目"
+      },
+      {
+        "value": "4",
+        "label": "本地可部署"
+      },
+      {
+        "value": "1",
+        "label": "具身进展"
+      },
+      {
+        "value": "1",
+        "label": "FPGA / EDA"
+      }
+    ],
+    "items": [
+      {
+        "category": "视频生成 / 关键帧预处理",
+        "level": "DEC 12 · 主分支合入",
+        "title": "stable-diffusion.cpp｜LTX首尾帧缩小改用抗锯齿Lanczos",
+        "summary": "北京时间03:03合入#2586。LTX首帧和末帧在中心裁剪后若需缩小，改用抗锯齿Lanczos；放大仍为nearest-neighbor，draft与hires两个pass统一同一预处理，相关DGL示例与指南同步更新。",
+        "why": "适合拿高分辨率图片做首尾帧视频的人。MIT代码，模型许可另查；需包含该提交的构建，Windows/Linux/macOS是否可用依已有后端。它修的是输入缩图，不是超分模型，也不增加权重或显存承诺；PR无画质指标、GPU基准或延迟对照。建议保留文字、细线和高频纹理参考图，固定seed/尺寸比较预处理与最终视频，别将采样随机性当滤波效果。本日报未运行模型。",
+        "source": "https://github.com/leejet/stable-diffusion.cpp/pull/2586",
+        "meta": [
+          "今日03:03合入",
+          "缩小 / 抗锯齿 / draft与hires",
+          "放大路径不变"
+        ]
+      },
+      {
+        "category": "图像生成 / DGL 工作流复现",
+        "level": "DEC 12 · 主分支合入",
+        "title": "stable-diffusion.cpp｜把输出图片或视频拖回去，重开DGL脚本",
+        "summary": "北京时间02:56合入#2582。Studio/DGL结果可查看、复制源脚本或作为draft重开；DGL工作区支持拖入含脚本的图片/视频，两页都接受.dgl文件，覆盖未保存工作前确认。CLI与server共享metadata读取，并加入MP4支持。",
+        "why": "适合保存参数配方、复现生成工作流的人。MIT，本地主分支即可采用，不需要新GPU；推理内存仍随原模型。这是媒体元数据功能，不保证转码/社交平台保留脚本，也不保证复现所需权重版本与seed都可取得。DGL内建media::read_metadata被移除，旧脚本需核对兼容性；CLI仍有文本/JSON报告。分享前检查脚本是否包含私有提示或路径，本次未运行媒体导入。",
+        "source": "https://github.com/leejet/stable-diffusion.cpp/pull/2582",
+        "meta": [
+          "今日02:56合入",
+          "图片 / 视频 / MP4元数据",
+          "旧DGL builtin移除"
+        ]
+      },
+      {
+        "category": "FPGA / VHDL PSL 解析",
+        "level": "DEC 11 · 非今日发布",
+        "title": "GHDL｜PSL重复次数可解析以整数开头的表达式",
+        "summary": "12月11日14:53北京时间提交d96624d。解析重复上界时不再看到首个整数就直接结束，而是先解析表达式，纯整数字面量保留PSL数字表示；也补上universal integer运算解析及部分重复范围语义检查。",
+        "why": "适合在VHDL-2008里写PSL断言的人。新增issue3547综合回归涵盖a[*2 + 1 * 2]、a[*2 ** 2 to 6]、等次与goto重复等形式。采用需含提交的GHDL源码构建与自己的断言回归；许可证依仓库文本。证据为实际diff和新增测试，不是我本机测试结果；无器件支持、资源、时序或Fmax变化，不把解析支持写成硬件性能升级。",
+        "source": "https://github.com/ghdl/ghdl/commit/d96624d112e0179232bd9040bdaf83f21e10d7cf",
+        "meta": [
+          "PSL / VHDL-2008",
+          "带运算的重复边界",
+          "新增回归 / 未本机编译"
+        ]
+      },
+      {
+        "category": "具身智能 / NIST 装配仿真",
+        "level": "DEC 12 · 主分支合入",
+        "title": "Isaac Lab｜NIST示例增加Steel与完整SDF碰撞",
+        "summary": "北京时间09:28合入#9177，NIST demo可选newton_steel，加入link级重力补偿、扩大constraint容量，并为有限collider启用SDF；MJWarp仍默认。作者RTX5090、4096环境headless计时，Steel2761→4914、MJWarp4459→12829 environment steps/s。",
+        "why": "适合测试装配接触与多环境吞吐的人，仅仿真，没有实体机器人或传感器新验证。该吞吐固定seed1701、100步预热+500步计时，Newton d31603ff5与MuJoCo/MJWarp3.17。另报Steel全SDF在小样本3/4首episode成功，但用Newton-alphaNIST与4.x，不能与吞吐混成同配置结果；4096环境全episode成功率未测。41项检查通过334跳过，文档构建另有导入错误。显存和硬件成本未给，版本、资产与许可须核对。",
+        "source": "https://github.com/isaac-sim/IsaacLab/pull/9177",
+        "meta": [
+          "RTX5090 / 仿真",
+          "吞吐与成功率版本不同",
+          "大规模成功率未验证"
+        ]
+      },
+      {
+        "category": "编码 Agent / 付费任务重试",
+        "level": "DEC 12 · 主分支合入",
+        "title": "OpenCode｜转录轮询失败，不再重建已启动的付费任务",
+        "summary": "北京时间11:06合入#70304。以排队转录为例：上传成功、提交付费job成功，随后状态GET反复503，旧外层one-shot重试会再POST创建job。现在复用每attempt HTTP请求计数，第二次请求之后不再触发外层重提，返回错误。",
+        "why": "适合接入AssemblyAI等排队后端的Agent开发者。初次上传失败和单请求inline转录仍可按原逻辑重试；作者加了三条TestClock回归并重复10次、类型检查和lint通过。主分支修复不等于稳定包已覆盖，也不是所有外部任务都具备幂等性。采用需更新代码并核对provider路径，源码许可依仓库；外部API仍需账号/联网/付费。本条关注实际成本与失败恢复，不宣称Agent自主能力提升。",
+        "source": "https://github.com/anomalyco/opencode/pull/70304",
+        "meta": [
+          "今日11:06合入",
+          "防重复付费提交",
+          "上传前重试 / 轮询后报错"
+        ]
+      },
+      {
+        "category": "浏览器游戏 / 魔方放置增量",
+        "level": "趣味发现 / 非今日发布",
+        "title": "Twisty Infinity｜看魔方自动复原，堆成一个宇宙",
+        "summary": "买下的魔方会自己打乱、逐步复原，产出Twisty再买更多，最后触发宇宙重置与自动化树。近期0.4.0与12月11日页面更新，不是今日首发；建议先花5–10分钟看是否喜欢，再决定长期挂机。",
+        "why": "网页入口无商店/广告；Android有可选商店和奖励广告，Windows0.4.0下载至少2美元约14MB。鼠标点击/拖动/滚轮，手机触控缩放，英韩语；支持离线收益和存档导入导出，但离线收益不代表网页可离线启动。账号/完整离线运行未确认，源码与许可未确认；仍在开发，重要存档先导出。作者披露AI辅助，未实际试玩。",
+        "source": "https://soodarong.itch.io/twisty-infinity",
+        "sourceLabel": "作者页面",
+        "playUrl": "https://soodarong.itch.io/twisty-infinity",
+        "playLabel": "网页或官方发行入口",
+        "meta": [
+          "5–10分钟起",
+          "网页 / Android / Windows",
+          "下载收费差异已注明 / 未试玩"
+        ]
+      },
+      {
+        "category": "浏览器游戏 / 炼金物理合并",
+        "level": "趣味发现 / 非今日发布",
+        "title": "Cauldron Pop｜把小球煮浮起来，解开锅底死局",
+        "summary": "投下11阶炼金光球，连锁合并升温触发BOIL上升气流，让小球越过大球，再用彩虹催化剂接连锁。12月10日发布，12月11日有BOIL机制更新日志。建议玩5–10分钟。",
+        "why": "HTML5官方页直接运行，作者称不需注册；页面未列强制购买，商业白标授权与玩家体验分开。桌面鼠标瞄准点击，或A/D加空格；手机拖动瞄准、松手投球。联网加载，离线和存档未确认；源码与许可证未确认，作者60fps宣传未由本次验证。AI辅助代码/图像/文案，未实际试玩。",
+        "source": "https://forgebitstudio.itch.io/cauldron-pop",
+        "sourceLabel": "作者页面",
+        "playUrl": "https://forgebitstudio.itch.io/cauldron-pop",
+        "playLabel": "在线玩",
+        "meta": [
+          "5–10分钟",
+          "桌面 / 手机",
+          "未实际试玩"
+        ]
+      },
+      {
+        "category": "浏览器游戏 / 回合弹射战斗",
+        "level": "趣味发现 / 非今日发布",
+        "title": "Oddeep海怪乱弹｜借三次反弹，把海星镖送进掩体后",
+        "summary": "中文介绍完整的海底回合对战：先走格子再扔飞盘，用瞄准线找反弹路径，三次以上反弹命中有神弹定格。八关一局，跨关保留血量、选新飞盘/被动/回血，超时会转实时无限模式。12月9日发布，建议10–15分钟。",
+        "why": "Godot HTML5早期试玩，官方页有Run game，未列强制购买；推荐电脑鼠标，作者明确手机未测试。鼠标瞄准、左键投掷，WASD或右键格子走位，1–3/滚轮换飞盘。作者说明会匿名上传游玩遥测，需要联网，不作为隐私优先离线游戏推荐；账号和存档支持未确认。源码/许可证未确认，AI辅助，未实际试玩，留意自己的飞盘也会反弹伤到自己。",
+        "source": "https://shanghaiyixing.itch.io/oddeep-monster-ricochet",
+        "sourceLabel": "作者页面",
+        "playUrl": "https://shanghaiyixing.itch.io/oddeep-monster-ricochet",
+        "playLabel": "在线试玩",
+        "meta": [
+          "10–15分钟",
+          "电脑 / 中文介绍",
+          "含匿名遥测 / 未试玩"
+        ]
+      }
+    ],
+    "deepDive": {
+      "title": "付费异步任务的重试边界：轮询失败不是创建失败",
+      "text": "OpenCode修复展示了常见的副作用陷阱：一次业务调用包含上传、创建付费job、轮询多个HTTP请求。外层统一重试虽然方便，却可能在job已经创建之后再提交一次。这里的保守修复用每attempt的请求次数阻止第二次请求之后的外层重提，同时保留上传前失败与inline路线的重试。它不是完整幂等协议：没有证明所有provider都返回可恢复job ID，也没有保证网络断开时能判断远端是否接受提交。更稳的集成应在可用时保存provider job ID、把create与poll拆开，并优先恢复轮询；仅在供应商支持时使用幂等键。这些是工程建议，而非本PR已实现的能力。下一步可用模拟503测试“提交次数始终为1”、上传前失败可重试、已有job可恢复；本日报没有调用任何付费API。",
+      "source": "https://github.com/anomalyco/opencode/pull/70304"
+    },
+    "noise": "判断：今天要警惕把数千环境吞吐和少量episode成功率拼成“已能大规模可靠装配”。NIST两组结果使用不同Newton/MuJoCo版本，大规模完整episode成功率尚未测，更没有实体机器人新验证。把测试范围拆开，比只看2.88倍数字更有用。"
+  },
+  {
     "date": "2026-12-11",
     "label": "DEC 11",
     "pulse": "今天值得尝试的是有边界的工程优化：ComfyUI用CUDA Graphs降低CPU发射开销，采样器提前释放中间量；机器人侧开始给出可下载动作与策略，但仿真回放、离线计时和实体成功率仍须分开看。",
