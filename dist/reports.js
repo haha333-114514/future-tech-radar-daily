@@ -1,5 +1,164 @@
 window.DAILY_REPORTS = [
   {
+    "date": "2026-12-14",
+    "label": "DEC 14",
+    "pulse": "今天更值得看的是可核验的部署细节：时序超分提供PyTorch与ONNX两条路径，手机推理清理不用的内存，RTL工具修复增量编译与活动统计。主分支接入、实测硬件和完整兼容性仍是三件不同的事。",
+    "metrics": [
+      {
+        "value": "9",
+        "label": "今日条目"
+      },
+      {
+        "value": "6",
+        "label": "本地可部署"
+      },
+      {
+        "value": "0",
+        "label": "具身进展"
+      },
+      {
+        "value": "2",
+        "label": "FPGA / EDA"
+      }
+    ],
+    "items": [
+      {
+        "category": "超分辨率 / 时序视频模型",
+        "level": "近期核验 / 非今日首发",
+        "title": "T-HEART｜13帧输入，离线×2时序超分",
+        "summary": "HF元数据确认仓库12月10日创建、北京时间12月14日07:06更新，不能称今日首发。模型约16.6M参数，13帧窗口输出中心帧，提供fidelity/perceptual/natural权重与场景切分推理脚本；Apache-2.0，适合离线视频增强。",
+        "why": "作者12段留出视频、训练匹配退化测试：perceptual为31.25dB/LPIPS0.116，bicubic29.46/0.278，不泛化到所有实拍。PyTorch的360×640×13约3.1GiB峰值是在12GB GPU测得；ONNX仅预制180×320静态图，较大图因注意力中间量在12GB卡失败。运动blend会做两次模型计算，非实时方案。需torch/numpy/safetensors/ffmpeg或ORT，最低系统内存未给，我未运行。",
+        "source": "https://huggingface.co/Phips/T-HEART",
+        "meta": [
+          "非今日首发 / 今日metadata更新",
+          "×2 / PyTorch / 静态ONNX",
+          "作者基准 / 未本机复测"
+        ]
+      },
+      {
+        "category": "超分辨率 / 视频对比工具",
+        "level": "DEC 14 · 主分支提交",
+        "title": "stable-diffusion.cpp｜视频超分结果可与输入滑块对比",
+        "summary": "北京时间01:48提交627d257，为RelayVSR和SeedVR2视频超分模板增加compare输入标注，Web UI可把输出与输入视频做滑块对比；两个视频按结果的时间线与音轨播放。",
+        "why": "适合检查修复细节和跨帧稳定性的本地用户。MIT代码，需含该提交的server/Web UI与匹配模型；该工具本身不要求新GPU，实际推理硬件取决于超分模型。只是对比交互，不新增模型权重或客观画质成绩。输入与输出若帧率/时长不同需确认同步，不能只挑一帧下结论；本日报只核验diff，未启动网页或播放视频。",
+        "source": "https://github.com/leejet/stable-diffusion.cpp/commit/627d25774f28b1f7e5f2bc13a6465b0bf1ef5cce",
+        "meta": [
+          "今日01:48提交",
+          "RelayVSR / SeedVR2模板",
+          "结果时间线 / 音轨"
+        ]
+      },
+      {
+        "category": "图像生成 / Safetensors 导出",
+        "level": "DEC 14 · 主分支合入",
+        "title": "stable-diffusion.cpp｜流式导出修复header与tensor对齐",
+        "summary": "北京时间01:25合入#2599。流式writer将header补空格到8字节倍数，tensor按元素大小从大到小排，使offset符合元素对齐。作者SDXL Base F16转换例：原来2515个tensor全部奇数offset，修复后不对齐数为0。",
+        "why": "适合转换权重或使用mmap loader的人。MIT，主分支代码；后端无关，只改流式writer，另一个write_safetensors_file未动。作者Apple M5与Python safetensors0.8检查通过，非mmap渲染像素一致；F16元素对齐不等于Metal映射所需8字节对齐，Metal --mmap仍依赖另一个loader修复。没有速度/峰值内存成绩，不能把文件格式修复宣传成推理加速。",
+        "source": "https://github.com/leejet/stable-diffusion.cpp/pull/2599",
+        "meta": [
+          "今日01:25合入",
+          "流式writer / 元素对齐",
+          "Metal mmap仍有独立条件"
+        ]
+      },
+      {
+        "category": "本地 LLM 推理 / Adreno OpenCL",
+        "level": "DEC 14 · 主分支合入",
+        "title": "llama.cpp｜删闲置334MiB，再复用xmem GEMM缓冲",
+        "summary": "北京时间07:43相邻合入#34312与#34509。前者删除不再使用的Adreno权重转置缓冲；Galaxy S23/Adreno740、Android17例中backend初始化GPU内存391→57MiB。后者跨调用复用xmem packed权重与image scratch，避免反复分配。",
+        "why": "MIT代码，适合可构建Android/OpenCL后端的人，非现成一键App。内存数据是S23测试；预填充提速来自另一台X2-90、Gemma4-E4B Q4_K_M、ub512三轮交错测试，中位数1225.1→1415.6 token/s，ub256不变。不能合成同机收益，也不是生成token速度。grow-only缓存保留见过的最大临时区直至context结束，不能声称所有路径总内存都少334MiB；S23算子测试仍有已有容差失败。",
+        "source": "https://github.com/ggml-org/llama.cpp/pull/34312",
+        "playUrl": "https://github.com/ggml-org/llama.cpp/pull/34509",
+        "playLabel": "xmem scratch复用与独立基准",
+        "meta": [
+          "今日07:43合入",
+          "两组设备 / 两种指标",
+          "Android构建 / 权重许可另查"
+        ]
+      },
+      {
+        "category": "FPGA / Verilator 增量编译",
+        "level": "DEC 14 · 主分支合入",
+        "title": "Verilator｜类声明分文件，减少小改动触发全量C++重编",
+        "summary": "北京时间03:40合入#8972，将runtime class与__Vclpkg分离；此前类声明可经Syms/PCH间接到达全部生成文件，改动一个header就可能让整个设计ccache失效。现在按需要include，减少受影响翻译单元。",
+        "why": "适合使用大量SystemVerilog class、反复改验证代码的人。需源码构建、C++工具链与既有ccache；许可证依仓库文本。类内含header systemc段时会退回接近旧行为，implementation systemc或$c仍需在对应文件include所有类。PR没给耗时表，不能沿用12月8日out-of-line构造函数的RISCV-DV成绩；这项针对增量编译，不是仿真吞吐、器件支持、资源或Fmax提升。",
+        "source": "https://github.com/verilator/verilator/pull/8972",
+        "meta": [
+          "今日03:40合入",
+          "PCH / include / ccache",
+          "特定SystemC情况回退"
+        ]
+      },
+      {
+        "category": "FPGA / SAIF 活动统计",
+        "level": "DEC 13 · 非今日发布",
+        "title": "Verilator｜SAIF时长从每个文件的首个sample算起",
+        "summary": "12月13日23:26北京时间合入#9595。相同100–189时间区间，新writer旧结果189、重新打开旧writer结果90，现在均为89；重开时还取一次完整sample，避免跨文件不变的常量被记录成零。",
+        "why": "适合分段导出活动数据、供后续功耗分析的验证用户。与昨天dumpoff/dumpon支持不同，本次修统计窗口基准。主分支采用需启用相应trace并检查自身SAIF文件，许可证依仓库。例中89是最后与首次sample的时间差，不能擅自改写为采样次数或具体ns；没有证明最终芯片功耗变低，也不是综合资源修复。",
+        "source": "https://github.com/verilator/verilator/pull/9595",
+        "meta": [
+          "首sample / 文件边界",
+          "常量完整采样",
+          "不等于功耗改善"
+        ]
+      },
+      {
+        "category": "本地游戏 / 复古恐怖短篇",
+        "level": "趣味发现 / 非今日发布",
+        "title": "12 Days of Madvent｜十二夜，十二个PS1风格小噩梦",
+        "summary": "Haunted PS1社区的恐怖日历，从12月13日至平安夜每天解锁一篇不同团队的短作。12月13日发布，Windows启动器包约3.1GB。建议一次留20–30分钟，这是体验预算，非每篇确认通关时长。",
+        "why": "官方免费完整合集，仅列Windows；键位依各短篇，未确认通用手柄/触屏。解锁和更新所需联网、账号及完整离线支持未明确，别把下载版当保证全程离线。源码/授权未确认，作者标无生成式AI；适合喜欢低多边形恐怖氛围的人。未下载或试玩，存档机制依各篇，更新前留意备份。",
+        "source": "https://hauntedps1.itch.io/madvent6",
+        "sourceLabel": "官方合集页",
+        "playUrl": "https://hauntedps1.itch.io/madvent6",
+        "playLabel": "官方下载",
+        "meta": [
+          "20–30分钟起",
+          "Windows / 恐怖合集",
+          "未下载 / 未试玩"
+        ]
+      },
+      {
+        "category": "浏览器游戏 / 落块采矿",
+        "level": "趣味发现 / 非今日发布",
+        "title": "Dropdeep｜掉下去的是方块，挖矿的是胡子工人",
+        "summary": "选TNT、矿工或机器形状落进矿井，再标记岩石让工人开挖，收益换升级。免费Demo含完整第一关THE PIT和部分技能树/小街机。12月10日发布，12月13日有玩法调整日志；建议20–30分钟。",
+        "why": "官方HTML5页可玩，支持简繁中文等22语言。鼠标选形状/标记岩石，A/D移动、空格旋转、S落下、C暂存，可改键；手机未列支持。初始需联网，离线、账号和存档未确认，完整版费用未确认。作者说明为Demo，不承诺全部关卡免费；当前页面说明与更新日志可能有差异，以实际版本为准。源码/许可证未确认，AI辅助代码/文案，未实际试玩。",
+        "source": "https://jonwarnernet.itch.io/dropdeep",
+        "sourceLabel": "作者页面",
+        "playUrl": "https://jonwarnernet.itch.io/dropdeep",
+        "playLabel": "免费在线Demo",
+        "meta": [
+          "20–30分钟",
+          "桌面 / 鼠标键盘",
+          "中文 / 未实际试玩"
+        ]
+      },
+      {
+        "category": "浏览器游戏 / 交通时序解谜",
+        "level": "趣味发现 / 非今日发布",
+        "title": "The Crossing｜想走到学校，先和红绿灯斗智斗勇",
+        "summary": "看灯序、赶窗口，过一条故意设计得让人抓狂的马路。失败本身就是笑点，另附关卡编辑器可自建更刁钻的路口。12月10日发布，建议只玩5–10分钟换脑，不适合此刻想彻底放松的人。",
+        "why": "官方HTML5有嵌入游戏与可选支持入口，未列强制购买。仅键盘：WASD/方向键，P暂停、R重试、F全屏，电脑浏览器优先。需联网加载，离线、账号和存档未确认；源码/许可证未确认，作者披露AI辅助代码、图像与声音。未实际试玩，不把作者称每关可过当本次通关验证。",
+        "source": "https://sara-hu-lihua.itch.io/the-crossing",
+        "sourceLabel": "作者页面",
+        "playUrl": "https://sara-hu-lihua.itch.io/the-crossing",
+        "playLabel": "在线玩",
+        "meta": [
+          "5–10分钟",
+          "电脑 / 仅键盘",
+          "未实际试玩"
+        ]
+      }
+    ],
+    "deepDive": {
+      "title": "内存优化要看生命周期：删废缓冲与缓存复用不是同一个结论",
+      "text": "llama.cpp今日两项Adreno改动看似都在“省内存”，机制却不同。删除从未再读的转置缓冲，是固定backend开销减少；Galaxy S23初始化391→57MiB的差额可直接对应334MiB。xmem优化则把每次分配变成context级grow-only缓存，以较长生命周期换取较少队列停顿，见过的最大packed F16权重会一直保留。它可能改善预填充，却不必降低驻留内存；两项还用不同设备验证。建议在同一模型、同一后端构建下记录四个时间点：初始化、权重加载后、prefill后与卸载后；另测峰值、prefill与decode，不把缓存留存误判成泄漏，也别把减少分配误写成“内存一定更少”。本日报未构建或运行Android程序。",
+      "source": "https://github.com/ggml-org/llama.cpp/pull/34509"
+    },
+    "noise": "判断：今天最应滤掉的是把内存数字、预填充吞吐与生成速度拼成一个“手机全面加速”结论。两组Adreno测试硬件不同，grow-only缓存还有生命周期成本；SAIF时长修正同样只让统计更正确，不代表实际电路更省电。"
+  },
+  {
     "date": "2026-12-13",
     "label": "DEC 13",
     "pulse": "本地视觉推理继续补齐低内存失败路径：VAE编码能分块重试，H3稳定中间形状以复用工作区；仿真和服务端也在把错误从“卡死或退出”变成可诊断、可验证的状态。",
