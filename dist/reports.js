@@ -1,5 +1,181 @@
 window.DAILY_REPORTS = [
   {
+    "date": "2026-12-16",
+    "label": "DEC 16",
+    "pulse": "今天值得看的是把闲置资源和缺失数据补回来：AMD网格节点终于用上HIP，量化KV能走CPU分块预填充，MoE借用空闲显存；VR遥操作则开始真正保存任务相机观测。7条技术动态，另附3个近期小游戏；研究截至北京时间10:13。",
+    "metrics": [
+      {
+        "value": "10",
+        "label": "今日条目"
+      },
+      {
+        "value": "10",
+        "label": "本地可部署"
+      },
+      {
+        "value": "1",
+        "label": "具身进展"
+      },
+      {
+        "value": "1",
+        "label": "FPGA / EDA"
+      }
+    ],
+    "items": [
+      {
+        "category": "图像生成 / 参考图编辑",
+        "level": "DEC 16 · 主分支合入",
+        "title": "stable-diffusion.cpp｜Krea2参考图改走正确Qwen3-VL编码路径",
+        "summary": "北京时间02:20合入#2621，修正参考图归一化、DeepStack特征与M-RoPE位置ID，并加入Turbo Style Reference、Identity Edit v1.1两份DGL模板。适合本地风格参考和人物身份编辑，区别于昨天的内存与Metal映射修复。",
+        "why": "MIT代码，需匹配Krea2、Wan2.1 VAE、Qwen3-VL 4B、视觉projector及对应社区LoRA，模板不会自动替你取得全部权重。风格模板视觉预算384×384、VAE预算1024×1024、参考token timestep为0；身份模板用当前去噪timestep，不能混用配置。Windows/Linux/macOS的可用后端及RAM/显存取决于整套模型；没有新硬件门槛或画质基准，模型与LoRA许可另查，未本机生成。",
+        "source": "https://github.com/leejet/stable-diffusion.cpp/pull/2621",
+        "playUrl": "https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/krea2.md",
+        "playLabel": "模型文件、模板和参考配置",
+        "meta": [
+          "今日02:20合入",
+          "两种参考预处理 / timestep",
+          "主分支构建 / 未本机运行"
+        ]
+      },
+      {
+        "category": "3D 工作流 / ROCm 网格处理",
+        "level": "DEC 16 · 主分支合入",
+        "title": "ComfyUI｜AMD重网格与减面不再总走torch/scipy回退",
+        "summary": "05:08合入#17581：RemeshMesh和DecimateMesh按PyTorch构建选择comfy-kitchen的HIP或CUDA后端，保留可用性与能力检查。之前只接受CUDA，ROCm构建一直回退。适合本地3D生成后的网格整理。",
+        "why": "作者gfx1200、229k面网格、solid重网格resolution1024：63.6→8.6秒；将所得10.4M面减至200k面：9.8→5.5秒。两阶段不能合算成模型生成提速。GPL-3.0代码，需ROCm/PyTorch和可用HIP算子，comfy-kitchen≥0.2.42，主分支当时固定0.2.44；CUDA行为不变。此提交晚于昨天v0.49.0标签，别假设旧整合包已包含。未给统一显存门槛或全AMD卡测试，未本机复测。",
+        "source": "https://github.com/Comfy-Org/ComfyUI/pull/17581",
+        "meta": [
+          "今日05:08合入",
+          "gfx1200作者测试 / 分阶段计时",
+          "v0.49.0之后的提交"
+        ]
+      },
+      {
+        "category": "本地 LLM 推理 / CPU 量化 KV",
+        "level": "DEC 16 · 主分支合入",
+        "title": "llama.cpp｜CPU量化与不同类型K/V也能走分块预填充",
+        "summary": "00:33合入#33664，CPU tiled flash attention不再只接受相同F16/F32 K/V；支持可转float的量化和非对称K/V。适合CPU本地推理、希望压缩长上下文KV但又不想让prefill退回标量路径的人。",
+        "why": "作者Xeon Silver4210R、10线程、Qwen3-8B Q4_K_M、pp512@d4096、-fa1/-ub512/-r2：q8_0/q8_0由10.33→30.76 tok/s，F16/F16约29.7→29.8；Xiaomi15/Snapdragon8 Elite六线程、纯CPU对应5.19→11.55。MIT，x86/Android ARM64源码构建；RAM依模型/上下文，额外每线程DK float暂存。decode分流代码保持不变，不能写成生成三倍快；RISC-V相关代码更新但未实机编译，量化质量仍需自测。作者算子回归非本机验证。",
+        "source": "https://github.com/ggml-org/llama.cpp/pull/33664",
+        "meta": [
+          "今日00:33合入",
+          "CPU prefill / 量化与非对称KV",
+          "模型量化和KV量化分开看"
+        ]
+      },
+      {
+        "category": "本地 LLM 推理 / MoE 缓存复用",
+        "level": "DEC 15 · 非今日发布",
+        "title": "llama.cpp｜把prefill空下来的计算缓冲借给MoE专家缓存",
+        "summary": "昨晚23:34合入#33473，晚于上一期研究截止时间。CPU保留MoE专家时，较大的-ub会留一块decode几乎不用的GPU计算区；新实现让小ubatch图把这块区域当额外专家cache，遇到大prompt再覆盖并重新填充。",
+        "why": "MIT，需-cmoe/-ncmoe及CUDA/HIP类无buffer大小限制的GPU；Metal/Vulkan/SYCL不适用。作者RTX5090、Qwen3.8-Flash-Next+MTP、-ub8192、18.5GB cache报告decode+12%，prefill无差异；仅生成64token反而-2.9%，约80–100token才回收冷缓存成本。18.5GB是该测试cache，非通用最低显存。自动 sizing扣小图需求再留25%余量；不是权重文件变小，也不是昨天Vulkan FP8。未本机复测。",
+        "source": "https://github.com/ggml-org/llama.cpp/pull/33473",
+        "meta": [
+          "昨晚23:34 / 上期截止后",
+          "CUDA / HIP / CPU专家卸载",
+          "短输出可回退 / 不支持Metal"
+        ]
+      },
+      {
+        "category": "FPGA / SVA 采样值函数",
+        "level": "DEC 16 · 主分支提交",
+        "title": "Verilator｜采样值函数支持unpacked array，另修首拍$past随机值",
+        "summary": "10:08提交422a267，补充unpacked array采样值函数支持，回归包含$past的多拍、升降序数组、矩阵与切片。00:07另一提交b692d26修正--x-assign unique下首拍$past默认X被随机化的问题。",
+        "why": "适合给RTL写数组断言、检查初始化边界的SystemVerilog验证项目。源码构建+C++工具链；文件依LGPL-3.0/Artistic-2.0等声明。首拍修复针对二态转换默认采样值，JSON/四态路径保留相应语义，不能推成把所有X都清零。可先跑t_past和t_past_x_assign_unique回归；本次未编译仿真。没有新器件支持、资源、时序或吞吐数据，本项属于验证语义完善。",
+        "source": "https://github.com/verilator/verilator/commit/422a267b2098a7619afb95beb5deae102b7b7f12",
+        "playUrl": "https://github.com/verilator/verilator/commit/b692d26cf12c01160a279c71c4d38ff9ad456279",
+        "playLabel": "首拍$past修复与回归",
+        "meta": [
+          "今日10:08 + 00:07",
+          "unpacked数组 / 首拍边界",
+          "未本机仿真 / 非综合改善"
+        ]
+      },
+      {
+        "category": "具身智能 / VR 示教相机采集",
+        "level": "DEC 16 · main合入",
+        "title": "Isaac Lab｜OVXR示教保留任务相机，面板画面与训练观测分开",
+        "summary": "09:43合入#9751。之前record --ovxr移除全部任务相机，示教只有状态；现在保留相机观测。OVRTX相机要求CUDA模拟设备且会话渲染位于模拟GPU；CPU或分离GPU路径移除不兼容相机并报警，Newton Warp相机另行处理。",
+        "why": "这是VR操控仿真与数据记录，不是实体机器人验证，也无新VLA权重/训练集发布。BSD-3-Clause项目代码，Isaac/OVXR等组件另有许可；需匹配GPU/SDK与头显。作者Meta Quest+RTX PRO6000 Blackwell、单环境GR1T2约8step/s，目标20Hz，无同场state-only基线；G1的420步含左右腕相机，但头显panel相机不进观测。单元138通过，split-GPU仅单测，G1有CUDA graph捕获报错后回退继续的已知问题。消费卡最低显存、整套成本未给，未本机运行。",
+        "source": "https://github.com/isaac-sim/IsaacLab/pull/9751",
+        "meta": [
+          "今日09:43合入",
+          "仿真 + 真实头显 / 非实体机器人",
+          "图像观测与VR面板分开"
+        ]
+      },
+      {
+        "category": "编码 Agent / 后台任务生命周期",
+        "level": "DEC 16 · dev分支合入",
+        "title": "OpenCode｜子任务汇报前等所属工作结束，发行版默认仍关闭",
+        "summary": "08:02合入#71470，把subagent_join的任务树等待和多轮最终消息拼接扩展到Code Mode agent()/worker.ask()。所属非持久后台工作要收敛后再返回；persistent shell不阻塞，stop会清理对应任务树，减少残留任务串入下一轮。",
+        "why": "MIT，本地CLI/桌面开发构建可采用，但不是新的权限沙箱。08:05的#71501说明local/dev默认开启、发行版默认关闭，可用flag覆盖；别把主分支接入写成所有用户已启用。作者Code Mode相关163测试通过，flag默认变更另报230通过/12跳过，均未由本日报复跑。模型调用仍需配置供应商/本地服务，可能计费；该改动没有跨平台生产可靠性、成本或失败恢复成功率基准。本日报未运行该功能。",
+        "source": "https://github.com/anomalyco/opencode/pull/71470",
+        "playUrl": "https://github.com/anomalyco/opencode/pull/71501",
+        "playLabel": "渠道默认值与开关说明",
+        "meta": [
+          "今日08:02 / 08:05",
+          "dev/local开 / release关",
+          "生命周期管理 / 非权限隔离"
+        ]
+      },
+      {
+        "category": "本地游戏 / 水果凑十构筑",
+        "level": "趣味发现 / 非今日发布",
+        "title": "Fruiten｜框出和为10的水果，赚来的钱买海报改玩法",
+        "summary": "鼠标拉框把水果数值凑成10，松手出售；回合之间逛晨间市场，选海报和升级，让原本不想碰的水果也值得留意。12/15公告；免费Windows Demo可玩Fuji苹果七天共21轮，最多48海报、12道具、10商店升级，建议15–25分钟先跑一局。",
+        "why": "官方57MB Windows64位ZIP，解压后本地运行，鼠标输入，含简繁中文；Demo声明无广告/每日次数限制。Android/iOS完整版是后续计划，别当现成手机版，未来价格未定。源码/许可证、完整离线与账号要求未确认，存档机制未确认，更新前备份。作者披露AI辅助代码/英文文案；页面能读取，未下载、启动或试玩。",
+        "source": "https://orakgarakgames.itch.io/fruiten",
+        "sourceLabel": "官方Demo页面",
+        "playUrl": "https://orakgarakgames.itch.io/fruiten",
+        "playLabel": "官方Windows下载",
+        "meta": [
+          "15–25分钟体验预算",
+          "Windows64位 / 鼠标 / 中文",
+          "免费Demo / 未下载未试玩"
+        ]
+      },
+      {
+        "category": "浏览器游戏 / 整理与自动化",
+        "level": "趣味发现 / 非今日首发",
+        "title": "Sort the Mountain｜两百多万件垃圾，从夹子整理到传送机",
+        "summary": "给垃圾分类赚材料，买工具、雇海鸥与村民，再搭传送带、无人机和传送机。山里还埋着村庄旧物和故事。12/15有浏览器版公告；这是近期beta0.7.6发现，不把更早开发内容当今日首发。建议先15–20分钟，作者称完整约3小时。",
+        "why": "免费HTML5，另有Windows152MB/macOS165MB官方包；键鼠/手柄、按键可改，英法荷语，无中文列项。作者说明自动保存与3个槽；网页存储仍可能因清理浏览器丢失。初始加载联网，下载版完整离线和账号要求未确认；源码/许可证未确认。仍在调平衡/美术/翻译，AI辅助代码/图像/文本；未下载安装或试玩，不保证beta没有阻塞。",
+        "source": "https://taram-the-lost.itch.io/sort-the-mountain",
+        "sourceLabel": "官方游戏与下载页",
+        "playUrl": "https://taram-the-lost.itch.io/sort-the-mountain",
+        "playLabel": "在线玩 / Win与Mac下载",
+        "meta": [
+          "15–20分钟起 / 完整约3小时为作者说法",
+          "键鼠或手柄 / beta0.7.6",
+          "未试玩 / 留意浏览器存档"
+        ]
+      },
+      {
+        "category": "手机游戏 / 赛车车队经营",
+        "level": "趣味发现 / 非今日发布",
+        "title": "Scuderia｜在手机上当车队经理，进站还是再撑一圈？",
+        "summary": "招聘车手工程师、谈合同和赞助、研发赛车，再看2D赛道上的比赛，决定轮胎、油量、驾驶模式与进站。三个锦标赛由8/10/12站逐级晋升，可10倍速或跳结果。12/15晚公告，建议先15–30分钟体验一个周末。",
+        "why": "Android手机/平板横屏触屏，官方47MB APK v0.12.1，免费/自定价；作者声明全离线、无广告/内购，每次决策自动存档+3槽。英意西葡德语，无中文列项。源码/许可证和最低Android版本未确认；账号未说明，离线声明未实测。首个公开版可能有平衡/界面问题，作者披露AI辅助代码/图像/文本；只给官方入口，未为试玩安装软件。",
+        "source": "https://luxmea.itch.io/scuderia-racing-team-manager",
+        "sourceLabel": "作者游戏页",
+        "playUrl": "https://luxmea.itch.io/scuderia-racing-team-manager",
+        "playLabel": "官方Android下载",
+        "meta": [
+          "15–30分钟体验预算",
+          "Android横屏 / 触屏 / 作者称离线",
+          "自定价 / 未安装未试玩"
+        ]
+      }
+    ],
+    "deepDive": {
+      "title": "MoE借用显存：平均吞吐变好，短请求却可能更慢",
+      "text": "llama.cpp #33473没有压缩专家权重，而是利用prefill与decode的不同生命周期：大ubatch预填充占用的计算buffer在小步生成时闲置，于是把专家cache银行放进该区域；下一次大prompt会覆盖它，后续decode再从冷cache填起。作者同一RTX5090配置下长decode约+12%，64token短输出却-2.9%，说明收益取决于复用次数而非只看空闲显存量；四并发报告5–25%也依输出长度和请求更替。相比一直常驻的cache，这种借用降低资源浪费，却引入失效/重填边界，且目前不支持Metal/Vulkan/SYCL。下一步应在同模型、量化、-ub、cache配置下分别测短/长输出和连续请求，记录TTFT、decode与总完成时间，并检查峰值显存；本日报只核验作者PR，没有跑模型或用单项吞吐代替用户等待时间。",
+      "source": "https://github.com/ggml-org/llama.cpp/pull/33473"
+    },
+    "noise": "判断：本日最容易过度解读的是把CPU预填充的约3倍、AMD重网格的约7倍、MoE长输出的12%拼成“端侧全面加速”。它们的硬件、阶段与数据都不同，短MoE请求还可能回退。VR头显里能看到图像，也不代表相机观测已写进数据集，更不能当实体机器人结果。"
+  },
+  {
     "date": "2026-12-15",
     "label": "DEC 15",
     "pulse": "今天的信号是“可部署”越来越取决于边界条件：无缝纹理需要模型与VAE一起处理，FP8加速要匹配显卡与工作负载，机器人接入还必须交代断链和故障行为。本期6条技术动态，另附4个近期小游戏；研究截至北京时间22:19。",
