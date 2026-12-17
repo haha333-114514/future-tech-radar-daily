@@ -1,5 +1,181 @@
 window.DAILY_REPORTS = [
   {
+    "date": "2026-12-17",
+    "label": "DEC 17",
+    "pulse": "今天更有价值的是采用路径变清楚：单步超分进入ComfyUI核心，Xilinx移位寄存器映射补齐，机器人运动策略同时给出训练、跨引擎验证和实体部署入口。7条技术动态，另附3个趣味项目；研究窗口截至北京时间10:13。",
+    "metrics": [
+      {
+        "value": "10",
+        "label": "今日条目"
+      },
+      {
+        "value": "9",
+        "label": "本地可部署"
+      },
+      {
+        "value": "2",
+        "label": "具身进展"
+      },
+      {
+        "value": "1",
+        "label": "FPGA / EDA"
+      }
+    ],
+    "items": [
+      {
+        "category": "超分辨率 / 单步图像增强",
+        "level": "DEC 17 · 主分支合入",
+        "title": "ComfyUI｜核心接入Kandinsky ImageSR 2.0，无需文本编码器",
+        "summary": "02:19合入#18511：BF16与官方INT8 ConvRot文件可直接放models/diffusion_models，使用FLUX.1 VAE、切片编码、一次Euler采样与拼接。新增ImageSR Scheduler和通用Empty Conditioning，scale1–4、creativity0–8。是新的核心接入，不是模型今天首发。",
+        "why": "适合已有ComfyUI的照片增强用户。ComfyUI GPL-3.0，模型/管线MIT、官方bundle的FLUX VAE Apache-2.0；需匹配PyTorch/后端与主分支构建。模型卡BF16 transformer磁盘7.39GiB，不等于最低显存。作者独立运行时H10080GB、1024输入×4、预热三次中位、编译DiT/VAE+FA3为4.04秒、峰值9.35GiB；不能当消费卡或本次ComfyUI基准。分块/VAE仍有开销，未本机生成。",
+        "source": "https://github.com/Comfy-Org/ComfyUI/pull/18511",
+        "playUrl": "https://huggingface.co/kandinskylab/Kandinsky-ImageSR-2.0",
+        "playLabel": "官方权重、许可与独立运行时基准",
+        "meta": [
+          "今日02:19核心接入",
+          "BF16 / INT8 ConvRot / 单步",
+          "无文本编码器 / 未复测"
+        ]
+      },
+      {
+        "category": "图像生成 / DGL 采样预览",
+        "level": "DEC 16 · 非今日发布",
+        "title": "stable-diffusion.cpp｜服务器DGL任务终于能返回中间预览",
+        "summary": "昨晚23:26合入#2624，DGL jobs接受preview与preview_interval，通过现有GET job接口返回preview。默认仍为none；未知模式或非法值返回HTTP400。适合自建界面、长工作流中检查生成是否跑偏的人。",
+        "why": "MIT，需包含提交的sd-server及相应DGL observer/decoder；CPU/GPU与显存要求随模型，预览解码另有开销，无新增最低值。作者Linux+AMD集显Vulkan，SD1.5双ControlNet512×512/12步及SDXL768×768/30步，proj/vae预览与无预览最终像素一致；tae未测。不是推理提速，也不代表所有后端像素一致，本日报未启动服务。",
+        "source": "https://github.com/leejet/stable-diffusion.cpp/pull/2624",
+        "meta": [
+          "昨晚23:26合入",
+          "HTTP任务API / 默认关闭",
+          "proj与vae验证 / tae未测"
+        ]
+      },
+      {
+        "category": "本地 LLM 推理 / Adreno OpenCL",
+        "level": "DEC 17 · 主分支合入",
+        "title": "llama.cpp｜A8X启用更多dp4a与注意力路径，840和850收益不同",
+        "summary": "08:50合入#34528，把部分X2E专用默认值推广到Adreno840/850，并移除旧850驱动例外；GQA2/16、head256/512的decode注意力路径也接受A8X。与12/14闲置缓冲清理不同，这次主要改算子选择。",
+        "why": "MIT，Android ARM64/OpenCL构建与当前驱动，不是一键手机App。作者840、Qwen3-4B Q4_K_M、pp512三轮轮换：同构建dp4a关148.6→开176.1tok/s，tg128中位比1.001；850因coopmat优先而大致持平，部分pp约-1.4%。Gemma4 MTP示例修掉FA开时落CPU的回退，但不能推广成所有decode更快。开关可手动关闭，主分支仍有既有容差失败，未给统一RAM/显存门槛，未本机复测。",
+        "source": "https://github.com/ggml-org/llama.cpp/pull/34528",
+        "meta": [
+          "今日08:50合入",
+          "840 / 850与驱动条件分开",
+          "prefill收益不等于decode收益"
+        ]
+      },
+      {
+        "category": "FPGA / Xilinx SRL 综合映射",
+        "level": "DEC 16 · 非今日发布",
+        "title": "Yosys｜$bmux读取的移位寄存器也能映射SRL",
+        "summary": "12/16合入#6674，xilinx_srl识别peepopt/read_slang产生的$bmux读口，每个输出bit使用一条链。官方问题示例由256个FDRE变为8个SRLC32E；仍被其他逻辑读取的链上触发器也保留init，避免错误变x。",
+        "why": "ISC代码，需带提交的Yosys及对应Xilinx综合流程。适合多位可变抽头移位寄存器，附xilinx_srl_bmux回归；这是特定网表与Xilinx原语的映射结果，不能推广到任意FPGA或任意256个寄存器。没有布局布线、Fmax、功耗或实际板测数据，采用时要核对初始化、扇出和最终器件报告；本日报未运行综合。",
+        "source": "https://github.com/YosysHQ/yosys/pull/6674",
+        "meta": [
+          "昨日合入",
+          "256 FDRE → 8 SRLC32E为特例",
+          "综合映射 / 未布局布线"
+        ]
+      },
+      {
+        "category": "具身智能 / 人形运动策略部署",
+        "level": "DEC 16 · 非今日发布",
+        "title": "Agibot mc-rl｜灵犀X2的PPO、MuJoCo与ROS2链路公开",
+        "summary": "仓库元数据为昨晚20:19创建，面向lx2501/T2.5、29自由度X2。代码、URDF、约1.7MB policy.onnx与说明可读；用Isaac Lab训练导出ONNX，MuJoCo做Sim2Sim，ROS2加载同一策略上机。公司称已通过实体速度范围验证，非独立复现。",
+        "why": "原始代码/文档Apache-2.0，依赖各自授权；权重条款未单列。训练参考RTX5090、驱动≥580.65、IsaacSim5.1/Lab2.3.2、Python3.11；部署为ROS2 Humble/Python3.10，不能混同一个环境。仅MuJoCo验证可不装Isaac/ROS，也不需机器人。实体需要X2、AimDK、关节状态与IMU，硬件成本未给；未核验训练数据集开放。rl_gains未硬件辨识，倾倒阈值近90°，文档要求吊装与硬件急停；无失败率/长测时长统计，未本机训练或上机。",
+        "source": "https://github.com/AgibotTech/mc-rl",
+        "playUrl": "https://github.com/AgibotTech/mc-rl/blob/main/docs/en/getting-started.md",
+        "playLabel": "环境、仿真与实体测试边界",
+        "meta": [
+          "昨日20:19新仓库",
+          "代码 + ONNX / 数据集未核验",
+          "公司实体自述 / 非新VLA"
+        ]
+      },
+      {
+        "category": "具身智能 / 仿真触觉传感器",
+        "level": "DEC 17 · main合入",
+        "title": "Isaac Lab｜Newton hydroelastic触觉暴露taxel变形与有效性",
+        "summary": "06:53合入#9502，新增TactileSensor包装Newton hydroelastic SDF传感器，输出每taxel法向变形、状态bitflags、有效mask，以及可选二维max-pool图。是四份改动中的基础传感器部分，演示、RL任务和文档另列后续PR。",
+        "why": "项目代码BSD-3-Clause，Newton/Warp与其他组件另查许可；需匹配Newton碰撞API、hydroelastic SDF配置及仿真环境，最低GPU/显存未说明。作者对应传感器测试8通过，并补配置一致性检查。本次是仿真接口，不是实体触觉硬件标定或触觉策略成功率；无新模型权重/数据集与真实机器人结果。不要把后续螺母拧紧任务当本PR已经交付，未本机运行。",
+        "source": "https://github.com/isaac-sim/IsaacLab/pull/9502",
+        "meta": [
+          "今日06:53合入",
+          "SDF / taxel / 仅仿真",
+          "四份改动的基础部分"
+        ]
+      },
+      {
+        "category": "Python 工具链 / 安装缓存完整性",
+        "level": "DEC 17 · 0.13.17发布",
+        "title": "uv｜原子替换安装文件，避免经链接改坏缓存",
+        "summary": "05:39发布0.13.17，包含#23947等安装修复。大小写不敏感文件系统上，wheel的.data/purelib/record可能与RECORD同路径且硬链接回缓存；直接重写会截断缓存文件。新路径先在同目录写临时文件并flush，再原子替换。",
+        "why": "适合Windows/共享wheel缓存、反复创建Python环境的人。MIT或Apache-2.0，现成跨平台工具，通常不需GPU。跨文件系统rename失败后的copy回退也改用原子替换，测试覆盖hardlink RECORD与relocation覆盖symlink。不是所有安装错误的通用修复，也无安装加速基准；升级后仍需检查已被改坏的缓存，不能假设旧缓存自动修复。本日报未安装或重跑上游测试。",
+        "source": "https://github.com/astral-sh/uv/releases/tag/0.13.17",
+        "playUrl": "https://github.com/astral-sh/uv/pull/23947",
+        "playLabel": "触发条件与原子替换实现",
+        "meta": [
+          "今日05:39正式版本",
+          "Windows大小写 / hardlink / symlink",
+          "完整性修复 / 非速度宣传"
+        ]
+      },
+      {
+        "category": "浏览器游戏 / 移动炮塔合作",
+        "level": "趣味发现 / 今日公告",
+        "title": "Moving Towers｜塔不用造，开着它冲进怪群",
+        "summary": "驾驶小弓箭车守道路，边瞄准射击边冲刺把哥布林和兽人撞开；波间选祝福和陷阱，PC Demo还有营地成长、最多4人同屏及机械恐龙RED REX。今日公告，建议先10–20分钟；网页只提供核心机制简版。",
+        "why": "HTML5在线入口与238MB Windows10/11 64位build33原型，自定价。手柄推荐；键鼠WASD移动、鼠标瞄准、左键射击、空格冲刺/按住奔跑。PC版明确需联网激活tester code，取得测试码方式未确认，不承诺可直接畅玩完整Demo或全离线。手机、账号、存档及源码/许可证未确认；AI辅助声音，未下载/启动/试玩。",
+        "source": "https://funnypotatogames.itch.io/movingtowers",
+        "sourceLabel": "官方页面与测试版条件",
+        "playUrl": "https://funnypotatogames.itch.io/movingtowers",
+        "playLabel": "网页试玩 / PC测试版",
+        "meta": [
+          "10–20分钟体验预算",
+          "键鼠或手柄 / 原型",
+          "PC需测试码 / 未试玩"
+        ]
+      },
+      {
+        "category": "浏览器游戏 / 飞盘物理运动",
+        "level": "趣味发现 / 非今日发布",
+        "title": "Layout: Ultimate Disc｜抛一条弧线，让队友在空中接住",
+        "summary": "7对7飞盘比赛，挑抛线、力度和出手时机，利用升力、阻力、自旋与风制造弧线；还有跑位、换人和阵型。12/16公告的免费beta，建议约30分钟；网页画面简化，Windows版作者称更流畅，未实测对比。",
+        "why": "HTML5与83MB Windows ZIP v0.1.3，电脑键鼠，H查看按键；作者明确不支持手机。英/葡语，无中文列项。锦标赛有存档，但网页初始联网、完整离线和账号要求未确认；清理浏览器数据可能丢进度。源码/许可证未确认，AI辅助代码/图像/文本；只给官方入口，未下载或试玩，物理表现不是本日报验证结果。",
+        "source": "https://wagtfaim.itch.io/layout-ultimate-disc",
+        "sourceLabel": "作者游戏页",
+        "playUrl": "https://wagtfaim.itch.io/layout-ultimate-disc",
+        "playLabel": "在线玩 / Windows下载",
+        "meta": [
+          "约30分钟",
+          "桌面键鼠 / 不支持手机",
+          "免费beta / 未试玩"
+        ]
+      },
+      {
+        "category": "浏览器游戏 / 布阵自动战斗",
+        "level": "趣味发现 / 今日公告",
+        "title": "Hunters Tactics｜后排总倒？先只挪一个猎人试试",
+        "summary": "首尔圣水站地下的Gate重开，挑猎人、排阵型，战斗自动进行。好玩点在于只挪一格就可能改变敌人冲向谁。今日公告，免费网页Demo含四幕；建议先10–15分钟试几场，这是体验预算而非通关时长。",
+        "why": "桌面HTML5页面可读，英/韩语，推荐全屏；具体点击/拖放键位、手机触屏未说明，以进入后的提示为准。2027年2月beta是计划，不当现成完整版。需联网加载，离线、账号、存档与源码/许可证未确认；公开入口未列强制购买，AI辅助插画/声音/代码。未实际试玩或验证四幕能通关。",
+        "source": "https://studioah.itch.io/hunters-tactics",
+        "sourceLabel": "作者Demo页面",
+        "playUrl": "https://studioah.itch.io/hunters-tactics",
+        "playLabel": "在线Demo",
+        "meta": [
+          "10–15分钟体验预算",
+          "桌面 / 英韩 / 四幕Demo",
+          "未试玩 / 保存方式未确认"
+        ]
+      }
+    ],
+    "deepDive": {
+      "title": "单步超分的采用门槛：采样只有一步，整条流程仍要算清",
+      "text": "Kandinsky ImageSR 2.0进入ComfyUI核心，长期价值在于少了文本编码器和定制加载链路，但“一步”只指去噪步数。先插值、分tile、VAE编码、Euler一步、解码和重叠拼接仍耗时，creativity调高也不能替代内容保真评估。官方独立运行时H100基准包含25% overlap、预热三次中位及编译DiT/VAE+FlashAttention3，1024输入×4为4.04秒、9.35GiB峰值；它不能直接证明ComfyUI在某张12GB消费卡上同速或必定装得下。建议固定输入/尺寸/tile/overlap，以bicubic作基线，分别记录加载、VAE、采样和总耗时，重点看文字、小纹理与tile边界。单图增强也不等于视频跨帧一致；本日报未运行模型，所有性能数值均为来源报告。",
+      "source": "https://huggingface.co/kandinskylab/Kandinsky-ImageSR-2.0"
+    },
+    "noise": "判断：最该滤掉的是把“刚被转发”“新增工作流接入”和“模型今天首发”混为一谈，以及把单步当成零成本超分。另一个边界是仿真触觉、厂商吊装保护下的实体自述和独立实机长测三者不同；看到代码与短演示，还不足以推出低成本、可直接安全复现。"
+  },
+  {
     "date": "2026-12-16",
     "label": "DEC 16",
     "pulse": "今天值得看的是把闲置资源和缺失数据补回来：AMD网格节点终于用上HIP，量化KV能走CPU分块预填充，MoE借用空闲显存；VR遥操作则开始真正保存任务相机观测。7条技术动态，另附3个近期小游戏；研究截至北京时间10:13。",
