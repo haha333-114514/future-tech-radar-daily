@@ -1,4 +1,62 @@
 window.DAILY_REPORTS = [
+{
+  "date": "2026-12-20",
+  "label": "DEC 20",
+  "pulse": "同一套代码，换一张显卡或换一种 RAM 布局，速度和结果都值得重测。",
+  "metrics": [
+    {
+      "label": "今日条目",
+      "value": "2"
+    },
+    {
+      "label": "本地可部署",
+      "value": "2"
+    },
+    {
+      "label": "具身进展",
+      "value": "0"
+    },
+    {
+      "label": "FPGA / EDA",
+      "value": "1"
+    }
+  ],
+  "items": [
+    {
+      "category": "图像生成 / 卷积加速",
+      "level": "DEC 20 · 今日合入",
+      "title": "ComfyUI｜满足条件时改走 conv2d",
+      "summary": "继上期网格显存优化后，这次把二维卷积路径扩展到所有 GPU。作者报告 AMD 和部分 NVIDIA GPU 更快。",
+      "why": "适合本地出图用户。需包含该提交的版本，先用原有显卡和工作流对照。未给出统一显存下限或整图加速比。",
+      "source": "https://github.com/Comfy-Org/ComfyUI/pull/18594",
+      "meta": [
+        "12 月 20 日",
+        "GPU 算子",
+        "未独立测速"
+      ]
+    },
+    {
+      "category": "FPGA / RAM 寻址",
+      "level": "DEC 19 · 非今日发布",
+      "title": "Yosys｜修复 Verific 导入宽 RAM 端口时的地址计算",
+      "summary": "上期关注 DSP 回绕，这次修复存储字跨越维度边界时的寻址问题。",
+      "why": "适合使用 Verific 前端的 RTL 团队。需要具备该前端的构建及授权，普通开源前端不能直接复现。建议在维度交界处交替写入不同数据，再比较综合前后读回值。",
+      "source": "https://github.com/YosysHQ/yosys/pull/6633",
+      "meta": [
+        "北京时间 12 月 19 日",
+        "综合正确性",
+        "未提供时序或资源数据"
+      ]
+    }
+  ],
+  "deepDive": {
+    "title": "为什么卷积更快，整张图却未必更快？",
+    "text": "ComfyUI 在条件允许时选用二维卷积，收益取决于显卡后端与实际命中次数。假设该算子占总耗时两成，即使耗时减半，整图也只省一成。建议固定模型、种子、分辨率和驱动，预热后各跑五次，对比中位耗时、峰值显存和输出差异。",
+    "source": "https://github.com/Comfy-Org/ComfyUI/pull/18594"
+  },
+  "noise": "判断：所有 GPU 都能参与路径选择，不代表每张卡都提速。没有同一工作流的端到端数据，暂不建议为了这项改动换卡。"
+},
+
   {
     "date": "2026-12-18",
     "label": "DEC 18",
