@@ -1,5 +1,76 @@
 window.DAILY_REPORTS = [
 {
+  "date": "2026-12-21",
+  "label": "DEC 21",
+  "pulse": "AMD 显卡和手机 GPU 都在用低精度注意力加速，先查硬件代际和模型形状，再看速度。",
+  "metrics": [
+    {
+      "label": "今日条目",
+      "value": "3"
+    },
+    {
+      "label": "本地可部署",
+      "value": "3"
+    },
+    {
+      "label": "具身进展",
+      "value": "0"
+    },
+    {
+      "label": "FPGA / EDA",
+      "value": "0"
+    }
+  ],
+  "items": [
+    {
+      "category": "图像生成 / HIP 注意力",
+      "level": "DEC 20 · 非今日发布",
+      "title": "stable-diffusion.cpp｜AMD RDNA 新增原生低精度注意力",
+      "summary": "继此前的模型下载改动后，这次 HIP 后端新增基于 wave32 WMMA 的内核。RDNA 3、3.5 和 4 支持 SageAttention1 和 INT8 注意力，RDNA 4 还支持基于 FP8 的 SageAttention2。",
+      "why": "适合 Radeon 本地生图用户。需包含此次提交的 HIP 构建及兼容驱动。先核对显卡架构，项目未给出适用于全部模型的显存门槛。",
+      "source": "https://github.com/leejet/stable-diffusion.cpp/pull/2673",
+      "meta": [
+        "北京时间 12 月 20 日",
+        "HIP",
+        "未独立测速"
+      ]
+    },
+    {
+      "category": "本地 LLM 推理 / Adreno OpenCL",
+      "level": "DEC 21 · 今日合入",
+      "title": "llama.cpp｜Adreno 850 为 512 维注意力头新增 INT8 打分",
+      "summary": "在此前 A8X 优化基础上，新增针对 FP16 K/V、头维度 512 的打分内核，覆盖 Gemma 4 E4B 的全局注意力层。头维度 256 时也能共享部分打分计算。",
+      "why": "适合有 Adreno 850 和 OpenCL 环境的手机开发者。需更新对应后端。K/V 仍为半精度，不能按 INT8 缓存估算内存。",
+      "source": "https://github.com/ggml-org/llama.cpp/pull/35324",
+      "meta": [
+        "12 月 21 日",
+        "OpenCL",
+        "特定头维度"
+      ]
+    },
+    {
+      "category": "图像生成 / 服务就绪检测",
+      "level": "DEC 20 · 非今日发布",
+      "title": "stable-diffusion.cpp｜可先加载模型再监听端口",
+      "summary": "启用 --eager-load 后，启动模型加载成功才开始监听，失败则退出。默认按需加载保持不变。",
+      "why": "适合用网关调用本地生图服务的人。轮询 /sdcpp/v1/capabilities 时需给冷启动留足时间，并检查一次加载失败时的退出与重启行为。",
+      "source": "https://github.com/leejet/stable-diffusion.cpp/pull/2672",
+      "meta": [
+        "北京时间 12 月 20 日",
+        "可选启动参数",
+        "需配置启动模型"
+      ]
+    }
+  ],
+  "deepDive": {
+    "title": "在 Radeon 上，怎样判断低精度注意力值不值得开？",
+    "text": "这些内核改变注意力计算的精度与执行方式，模型权重可以保持不变。建议固定模型、种子、采样器与步数，分别测常用分辨率和高分辨率。先确认实际使用的内核，再预热并各跑五次，记录中位耗时、显存峰值，放大比较小字和细线。若瓶颈在解码，注意力加速对总耗时的帮助可能有限。",
+    "source": "https://github.com/leejet/stable-diffusion.cpp/pull/2673"
+  },
+  "noise": "判断：看到 INT8 就预期内存减半，容易高估收益。Adreno 这次优化的是打分环节，长上下文仍需单独测缓存占用。"
+},
+
+{
   "date": "2026-12-20",
   "label": "DEC 20",
   "pulse": "同一套代码，换一张显卡或换一种 RAM 布局，速度和结果都值得重测。",
