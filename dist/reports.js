@@ -1,5 +1,76 @@
 window.DAILY_REPORTS = [
 {
+  "date": "2026-12-22",
+  "label": "DEC 22",
+  "pulse": "ComfyUI 尝试预测跳过的采样步骤，Yosys 修复两种容易被普通测试漏掉的综合边界情况。",
+  "metrics": [
+    {
+      "label": "今日条目",
+      "value": "3"
+    },
+    {
+      "label": "本地可部署",
+      "value": "3"
+    },
+    {
+      "label": "具身进展",
+      "value": "0"
+    },
+    {
+      "label": "FPGA / EDA",
+      "value": "2"
+    }
+  ],
+  "items": [
+    {
+      "category": "图像生成 / 采样缓存",
+      "level": "DEC 22 · 今日合入",
+      "title": "ComfyUI｜ForecastCache 用近期结果预测跳步输出",
+      "summary": "继此前的卷积优化后，今天新增实验节点 ForecastCache。它沿用 EasyCache 的跳步判断，利用最近几个实际计算步骤预测输出，目标是减少细节损失。",
+      "why": "适合已经在本机用 EasyCache 的用户。需包含本次提交的 ComfyUI 版本，建议复制现有工作流测试。没有统一显存门槛或可保证的加速比。",
+      "source": "https://github.com/Comfy-Org/ComfyUI/pull/18626",
+      "meta": [
+        "实验节点",
+        "本地工作流",
+        "未独立测速"
+      ]
+    },
+    {
+      "category": "FPGA / Xilinx DSP 寄存器",
+      "level": "DEC 22 · 今日合入",
+      "title": "Yosys｜避免重复占用 DSP 的 AREG",
+      "summary": "上次关注 Verific 内存寻址，这次修正 xilinx_dsp 的寄存器打包。若 DSP 的 A 输入寄存器已使用，工具不再向该位置打包另一个寄存器。",
+      "why": "适合 Xilinx 流水乘法器设计。用含修复的 Yosys 跑 synth_xilinx，比较前后网表的 AREG 配置与逐拍输出。没有可引用的板级频率或资源收益。",
+      "source": "https://github.com/YosysHQ/yosys/pull/6708",
+      "meta": [
+        "Xilinx",
+        "综合正确性",
+        "未上板"
+      ]
+    },
+    {
+      "category": "Verilog / 动态位选",
+      "level": "DEC 22 · 今日合入",
+      "title": "Yosys｜拼接赋值同时写索引和数据时避免漏写",
+      "summary": "前端修复左值拼接中的动态选择。例如 {v[idx], idx} = x，若拆分后先改写 idx，另一处写入就可能落到错误的位置。",
+      "why": "适合维护参数化 RTL 的团队。使用包含修复的 Yosys，无需开发板。让新旧索引分别落在向量两端，用 RTL 仿真对照综合网表，检查两个目标位。",
+      "source": "https://github.com/YosysHQ/yosys/pull/6302",
+      "meta": [
+        "AST",
+        "拼接左值",
+        "仿真回归"
+      ]
+    }
+  ],
+  "deepDive": {
+    "title": "ForecastCache 保住了哪些细节？",
+    "text": "EasyCache 在跳步时复用上次输出的变化量，ForecastCache 则根据多个已算步骤预测输出。建议在同一模型、种子和采样器下，分别关闭缓存、开启 EasyCache、开启 ForecastCache。保持两种缓存的跳步设置一致，预热后记录总耗时及实际跳步数，再对照无缓存图中的细字、发丝和重复纹理。变化突然加快时，近期趋势可能失准。",
+    "source": "https://github.com/Comfy-Org/ComfyUI/pull/18626"
+  },
+  "noise": "判断：预测更复杂并不保证出图更快。若跳步数相近，优先看同等耗时下能否稳定保留细节，别只比较一张样图。"
+},
+
+{
   "date": "2026-12-21",
   "label": "DEC 21",
   "pulse": "AMD 显卡和手机 GPU 都在用低精度注意力加速，先查硬件代际和模型形状，再看速度。",
