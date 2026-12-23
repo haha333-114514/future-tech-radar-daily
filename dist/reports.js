@@ -1,5 +1,76 @@
 window.DAILY_REPORTS = [
 {
+  "date": "2026-12-23",
+  "label": "DEC 23",
+  "pulse": "AMD 本地生图有两处值得分开测的变化。一处缩短权重读取和上传之间的等待，另一处减少生成时的中间数据读写。",
+  "metrics": [
+    {
+      "label": "今日条目",
+      "value": "3"
+    },
+    {
+      "label": "本地可部署",
+      "value": "3"
+    },
+    {
+      "label": "具身进展",
+      "value": "1"
+    },
+    {
+      "label": "FPGA / EDA",
+      "value": "0"
+    }
+  ],
+  "items": [
+    {
+      "category": "图像生成 / Vulkan 算子融合",
+      "level": "DEC 23 · 今日合入",
+      "title": "stable-diffusion.cpp｜MiniMax H3 减少中间投影写回",
+      "summary": "继 21 日的 HIP 注意力改动后，今天的 AMD Vulkan 路径将打包的 SwiGLU 融入 BF16 协作矩阵内核。兼容设备上的 RMSNorm 融合也扩展到 5376 列输入。",
+      "why": "适合用 Radeon 跑 MiniMax H3 的用户。需要包含此提交的 Vulkan 构建，并确认驱动支持对应矩阵运算。未核实统一显存下限或整图提速幅度。",
+      "source": "https://github.com/leejet/stable-diffusion.cpp/pull/2688",
+      "meta": [
+        "北京时间 12 月 23 日",
+        "AMD Vulkan",
+        "未独立测速"
+      ]
+    },
+    {
+      "category": "模型加载 / 权重预读",
+      "level": "DEC 23 · 今日合入",
+      "title": "stable-diffusion.cpp｜多线程分段读取改用独立文件流",
+      "summary": "单线程仍使用 mmap。AMD Vulkan 有可复用主机缓冲区时，启动阶段最多额外预读两个流式批次，让读取与上传更好地重叠。",
+      "why": "适合频繁切换模型的桌面用户。更新后用相同硬盘和权重测试首次加载耗时与内存峰值，单独记录重复加载结果。",
+      "source": "https://github.com/leejet/stable-diffusion.cpp/pull/2687",
+      "meta": [
+        "北京时间 12 月 23 日",
+        "主机内存",
+        "磁盘 I/O"
+      ]
+    },
+    {
+      "category": "具身智能 / 材料随机化",
+      "level": "DEC 22 · 非今日发布",
+      "title": "Isaac Lab｜每个仿真环境单独抽取材料参数",
+      "summary": "Newton 后端新增 randomize_mpm_material 事件，为每个环境中的 MPMObject 抽取一次材料参数，可用来比较不同沙土条件下同一动作的效果。",
+      "why": "适合做颗粒材料交互的仿真研究者。需配置 Isaac Lab、Newton 和 MPM 场景。此次公开的是代码，未核实配套权重、数据集、指定机器人、传感器或最低算力，也没有据此认定真机有效。",
+      "source": "https://github.com/isaac-sim/IsaacLab/pull/9647",
+      "meta": [
+        "仅仿真",
+        "Newton",
+        "非今日发布"
+      ]
+    }
+  ],
+  "deepDive": {
+    "title": "怎么判断首图变快究竟快在哪里？",
+    "text": "预读影响权重进入显存前的等待，算子融合则省去部分中间结果写回。建议对比两项提交之前、仅含预读改动、再加入融合的三个版本。固定驱动、权重、种子和分辨率，分别记录启动到模型就绪、首图耗时和后续五张图的中位耗时。每次都注明系统文件缓存状态，重启进程并不会清空系统缓存。",
+    "source": "https://github.com/leejet/stable-diffusion.cpp/pull/2687"
+  },
+  "noise": "判断：首张图更快，不能直接推断批量出图吞吐也提高。模型常驻显存时，加载优化能节省的时间会被多张图分摊。"
+},
+
+{
   "date": "2026-12-22",
   "label": "DEC 22",
   "pulse": "ComfyUI 尝试预测跳过的采样步骤，Yosys 修复两种容易被普通测试漏掉的综合边界情况。",
