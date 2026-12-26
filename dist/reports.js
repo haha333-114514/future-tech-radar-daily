@@ -1,5 +1,76 @@
 window.DAILY_REPORTS = [
 {
+  "date": "2026-12-26",
+  "label": "DEC 26",
+  "pulse": "大图能不能跑，先看服务端是否接受这个尺寸，再看每张卡能否容纳计算峰值。stable-diffusion.cpp 今天分别给出了检查工具。",
+  "metrics": [
+    {
+      "label": "今日条目",
+      "value": "3"
+    },
+    {
+      "label": "本地可部署",
+      "value": "3"
+    },
+    {
+      "label": "具身进展",
+      "value": "0"
+    },
+    {
+      "label": "FPGA / EDA",
+      "value": "1"
+    }
+  ],
+  "items": [
+    {
+      "category": "图像生成 / 显存估算",
+      "level": "DEC 26 · 今日合入",
+      "title": "stable-diffusion.cpp｜用 --dry-run 预估多卡负载",
+      "summary": "继上期权重预读优化后，新的 auto-fit 在推理前构建并测量计算图，估算组件权重和计算峰值，计入仍在使用的缓存，辅助决定组件放在哪张卡上。",
+      "why": "适合显存大小不一的多卡工作站。使用含该提交的构建，保留目标模型、分辨率和批量参数，追加 --dry-run。先找余量最小的卡，再试跑一张。",
+      "source": "https://github.com/leejet/stable-diffusion.cpp/pull/2748",
+      "meta": [
+        "多 GPU",
+        "推理前估算",
+        "未独立实测"
+      ]
+    },
+    {
+      "category": "图像生成 / 服务端尺寸限制",
+      "level": "DEC 26 · 今日合入",
+      "title": "sd-server｜可按总像素限制生成尺寸",
+      "summary": "此前单边限 4096 像素，宽幅图即使总量相近也会被拒。新增 --max-generation-pixels，可按服务容量设置像素上限。",
+      "why": "适合自建图像或视频生成服务。5472×3072 共 16809984 像素，比 4096² 多 32768。需要该宽幅时，要用实际乘积核对配置，并另外验证显存。",
+      "source": "https://github.com/leejet/stable-diffusion.cpp/pull/2707",
+      "meta": [
+        "服务端配置",
+        "宽幅图像",
+        "MiniMax H3"
+      ]
+    },
+    {
+      "category": "FPGA / Intel ALM 综合",
+      "level": "DEC 25 · 非今日发布",
+      "title": "Yosys｜Intel ALM 同步置位与复位映射引入扇出门槛",
+      "summary": "与此前的 Xilinx DSP 修复不同，这次改动针对 synth_intel_alm。每个 LAB 只能共享一路同步置位或复位信号，少数触发器独占它会限制布局。新门槛为 8。",
+      "why": "适合使用 Intel ALM 的 RTL 开发者。可构造扇出为 7 和 8 的寄存器组，固定器件、时钟约束和布局种子，比较改动前后的 LAB 占用与时序余量。没有可引用的板级提频数据。",
+      "source": "https://github.com/YosysHQ/yosys/pull/6732",
+      "meta": [
+        "12 月 25 日",
+        "同步 SR",
+        "未上板"
+      ]
+    }
+  ],
+  "deepDive": {
+    "title": "两张卡的显存加起来够，为什么仍可能失败？",
+    "text": "权重分到两张卡后，中间张量和缓存仍可能集中在其中一张。建议先按目标尺寸预估，记下每张卡的峰值，再只改分辨率做第二次估算。若某张卡的需求增长特别快，就从较低分辨率开始实测，同时记录空闲显存和实际峰值，给后台程序留出空间。",
+    "source": "https://github.com/leejet/stable-diffusion.cpp/pull/2748"
+  },
+  "noise": "判断：服务端接受请求只说明尺寸通过检查。总像素接近的两个任务，模型、批量或帧数不同，显存需求仍可能相差很大。"
+},
+
+{
   "date": "2026-12-25",
   "label": "DEC 25",
   "pulse": "已有 Trellis2 工作流可以试新的图像转 3D 模型。手机端跑长上下文时，值得先核对 GPU 和 CPU 的计算结果。",
